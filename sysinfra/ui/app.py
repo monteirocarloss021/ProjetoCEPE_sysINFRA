@@ -153,7 +153,7 @@ class SysInfraApp:
         creditos.pack(side="right")
         tk.Label(
             creditos,
-            text="Projeto ASP Monteiro",
+            text="Projeto de Carlos Monteiro",
             font=fonte(9, "bold"),
             fg=COR_HEADER_TEXTO,
             bg=COR_HEADER,
@@ -185,7 +185,7 @@ class SysInfraApp:
 
         tk.Label(
             footer,
-            text="© 2026 Instituto Tecnológico de Aeronáutica (ITA)  ·  Desenvolvido por Asp Monteiro - DT-INF",
+            text="© 2026 Instituto Tecnológico de Aeronáutica (ITA)  ·  Desenvolvido por Carlos Monteiro - DT-INF",
             bg=COR_CARD,
             fg=COR_TEXT_LIGHT,
             font=fonte(8)

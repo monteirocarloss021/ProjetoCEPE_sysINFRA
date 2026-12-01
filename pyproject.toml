@@ -8,7 +8,7 @@ version = "1.0.0"
 description = "Sistema de Dimensionamento e Quantificação de Fundações Profundas"
 readme = "README.md"
 requires-python = ">=3.9"
-authors = [{ name = "ASP Monteiro" }]
+authors = [{ name = "Carlos Monteiro" }]
 dependencies = ["Pillow>=9.1"]
 
 [project.gui-scripts]
