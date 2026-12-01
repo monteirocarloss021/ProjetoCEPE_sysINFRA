@@ -22,6 +22,7 @@ from .tema import (
     COR_TEXTO_SUTIL,
     fonte,
     fonte_mono,
+    px,
 )
 
 
@@ -39,7 +40,7 @@ class VisualizadorTecnicoAvancado(tk.Frame):
         self.estaca_atual = None
 
         control_frame = tk.Frame(self, bg=COR_CARD)
-        control_frame.pack(fill="x", padx=20, pady=(14, 12))
+        control_frame.pack(fill="x", padx=px(20), pady=(px(14), px(12)))
 
         tk.Label(
             control_frame,
@@ -77,16 +78,16 @@ class VisualizadorTecnicoAvancado(tk.Frame):
                 relief="flat",
                 offrelief="flat",
                 bd=0,
-                padx=14,
-                pady=7,
+                padx=px(14),
+                pady=px(7),
                 cursor="hand2",
                 highlightthickness=0,
                 command=self.desenhar
-            ).pack(side="left", padx=2, pady=2)
+            ).pack(side="left", padx=px(2), pady=px(2))
 
         tk.Frame(self, bg=COR_BORDER, height=1).pack(fill="x")
 
-        self.canvas = tk.Canvas(self, bg=COR_CARD, highlightthickness=0, height=560)
+        self.canvas = tk.Canvas(self, bg=COR_CARD, highlightthickness=0, height=px(560))
         self.canvas.pack(fill="both", expand=True, padx=1, pady=1)
 
         self.canvas.bind("<Configure>", lambda e: self.agendar_redesenho())

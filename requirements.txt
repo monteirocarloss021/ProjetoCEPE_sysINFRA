@@ -1,3 +1,7 @@
-# O SysInfra usa apenas a biblioteca padrão do Python (3.9+).
-# A interface gráfica depende do Tkinter, que já vem com o Python no Windows e no macOS.
+# O SysInfra usa a biblioteca padrão do Python (3.9+) com Tkinter.
+# Tkinter já vem com o Python no Windows e no macOS.
 # No Linux (Debian/Ubuntu), instale com:  sudo apt install python3-tk
+
+# Redimensionamento nítido dos logos (opcional: sem ele o app funciona,
+# mas os logos ficam com qualidade inferior)
+Pillow>=9.1

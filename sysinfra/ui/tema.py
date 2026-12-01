@@ -5,6 +5,7 @@ módulos da interface só precisem usar as constantes e as funções
 ``fonte()`` / ``fonte_mono()``.
 """
 
+import sys
 import tkinter as tk
 import tkinter.font as tkfont
 from tkinter import ttk
@@ -68,6 +69,47 @@ COR_CONCRETO_SOMBRA = "#D5DCE5"
 COR_CONCRETO_PONTA = "#E2E8F0"
 
 # ----------------------------------------------------------------------
+# Nitidez em telas com escala (DPI)
+# ----------------------------------------------------------------------
+
+# Fator entre o DPI real da tela e o padrão de 96 DPI (1.0 = 100%, 1.5 = 150%...).
+_fator_escala = 1.0
+
+
+def ativar_dpi_windows():
+    """Declara o programa como "DPI aware" no Windows.
+
+    Sem isso, com a escala do Windows em 125% ou 150%, o sistema desenha a
+    janela em 100% e a amplia como bitmap, deixando textos e imagens borrados.
+    Deve ser chamada ANTES de criar o ``tk.Tk()``. Em outros sistemas não faz nada.
+    """
+    if sys.platform != "win32":
+        return
+    try:
+        import ctypes
+    except ImportError:
+        return
+    try:
+        ctypes.windll.shcore.SetProcessDpiAwareness(1)  # Windows 8.1+: DPI do monitor principal
+        return
+    except (AttributeError, OSError):
+        pass
+    try:
+        ctypes.windll.user32.SetProcessDPIAware()  # Windows Vista/7
+    except (AttributeError, OSError):
+        pass
+
+
+def px(valor):
+    """Converte uma medida em pixels de projeto (tela a 100%) para a escala da tela atual."""
+    return int(round(valor * _fator_escala))
+
+
+def fator_escala():
+    return _fator_escala
+
+
+# ----------------------------------------------------------------------
 # Tipografia
 # ----------------------------------------------------------------------
 
@@ -98,7 +140,19 @@ def _escolher(preferidas, instaladas, padrao):
 
 def aplicar_tema(root):
     """Escolhe as fontes disponíveis e registra os estilos ttk. Chamar uma vez, logo após criar o ``Tk``."""
-    global _familia_texto, _familia_mono
+    global _familia_texto, _familia_mono, _fator_escala
+
+    # Escala: as fontes (em pontos) já acompanham o DPI; medidas em pixels usam px().
+    try:
+        dpi = float(root.winfo_fpixels("1i"))
+    except tk.TclError:
+        dpi = 96.0
+    _fator_escala = max(1.0, dpi / 96.0)
+    if sys.platform == "win32":
+        try:
+            root.tk.call("tk", "scaling", dpi / 72.0)
+        except tk.TclError:
+            pass
 
     instaladas = set(tkfont.families(root))
     _familia_texto = _escolher(_FAMILIAS_TEXTO, instaladas, "TkDefaultFont")
@@ -126,7 +180,7 @@ def aplicar_tema(root):
     # Combobox
     style.configure(
         "TCombobox",
-        padding=(8, 6),
+        padding=(px(8), px(6)),
         fieldbackground=COR_CARD,
         background=COR_CARD,
         foreground=COR_TEXT_DARK,
@@ -134,7 +188,7 @@ def aplicar_tema(root):
         lightcolor=COR_CARD,
         darkcolor=COR_CARD,
         arrowcolor=COR_TEXT_LIGHT,
-        arrowsize=14,
+        arrowsize=px(14),
         selectbackground=COR_CARD,
         selectforeground=COR_TEXT_DARK,
     )
@@ -167,7 +221,7 @@ def aplicar_tema(root):
         bordercolor=COR_FUNDO,
         lightcolor=COR_FUNDO,
         darkcolor=COR_FUNDO,
-        padding=(22, 12),
+        padding=(px(22), px(12)),
         font=fonte(10, "bold"),
         focuscolor=COR_FUNDO,
     )
@@ -178,7 +232,7 @@ def aplicar_tema(root):
         bordercolor=[("selected", COR_BORDER)],
         lightcolor=[("selected", COR_PRIMARIA)],
         expand=[("selected", (0, 0, 0, 0))],
-        padding=[("selected", (22, 12))],
+        padding=[("selected", (px(22), px(12)))],
     )
 
     # Tabelas
@@ -191,7 +245,7 @@ def aplicar_tema(root):
         lightcolor=COR_BORDER,
         darkcolor=COR_BORDER,
         borderwidth=0,
-        rowheight=34,
+        rowheight=px(34),
         font=fonte(10),
     )
     style.map(
@@ -207,7 +261,7 @@ def aplicar_tema(root):
         lightcolor=COR_SUPERFICIE_2,
         darkcolor=COR_BORDER,
         relief="flat",
-        padding=(10, 9),
+        padding=(px(10), px(9)),
         font=fonte(9, "bold"),
     )
     style.map("Treeview.Heading", background=[("active", "#EEF2F7")])
@@ -224,7 +278,7 @@ def aplicar_tema(root):
             darkcolor="#D3DAE4",
             arrowcolor=COR_TEXT_LIGHT,
             gripcount=0,
-            arrowsize=12,
+            arrowsize=px(12),
         )
         style.map(f"{orient}.TScrollbar", background=[("active", "#B8C2D0")])
 
