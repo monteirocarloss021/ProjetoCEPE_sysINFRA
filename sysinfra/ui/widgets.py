@@ -1,10 +1,11 @@
-"""Componentes visuais reutilizáveis: card, campo de texto, combobox e botão."""
+"""Componentes visuais reutilizáveis: card, campo de texto, combobox, botão e indicadores."""
 
 import tkinter as tk
 from tkinter import ttk
 
 from .tema import (
     COR_BORDER,
+    COR_BORDER_FORTE,
     COR_BTN_PRIMARY,
     COR_BTN_PRIMARY_HOVER,
     COR_BTN_SECONDARY,
@@ -12,62 +13,113 @@ from .tema import (
     COR_BTN_SUCCESS,
     COR_BTN_SUCCESS_HOVER,
     COR_CARD,
-    COR_HEADER_LIGHT,
+    COR_DESTAQUE_KPI,
+    COR_HEADER,
+    COR_HEADER_TEXTO,
+    COR_PRIMARIA,
+    COR_PRIMARIA_SUAVE,
     COR_TEXT_DARK,
+    COR_TEXT_LIGHT,
+    COR_TEXTO_SUTIL,
+    fonte,
 )
 
 
 class ModernCard(tk.Frame):
-    def __init__(self, parent, title=None, **kwargs):
-        super().__init__(parent, bg=COR_CARD, bd=0, **kwargs)
+    """Painel branco com borda sutil e cabeçalho opcional (número da etapa, título e subtítulo).
 
-        border_frame = tk.Frame(self, bg=COR_BORDER, bd=1, relief="flat")
-        border_frame.pack(fill="both", expand=True, padx=2, pady=2)
+    Os widgets filhos devem ir em ``self.content_frame``.
+    """
 
-        content = tk.Frame(border_frame, bg=COR_CARD)
-        content.pack(fill="both", expand=True, padx=1, pady=1)
+    def __init__(self, parent, title=None, subtitle=None, step=None, padding=20, **kwargs):
+        super().__init__(
+            parent,
+            bg=COR_CARD,
+            bd=0,
+            highlightthickness=1,
+            highlightbackground=COR_BORDER,
+            highlightcolor=COR_BORDER,
+            **kwargs
+        )
 
         if title:
-            title_frame = tk.Frame(content, bg=COR_HEADER_LIGHT, height=40)
-            title_frame.pack(fill="x")
-            title_frame.pack_propagate(False)
+            head = tk.Frame(self, bg=COR_CARD)
+            head.pack(fill="x", padx=20, pady=(16, 14))
+
+            if step is not None:
+                tk.Label(
+                    head,
+                    text=str(step),
+                    font=fonte(10, "bold"),
+                    fg=COR_PRIMARIA,
+                    bg=COR_PRIMARIA_SUAVE,
+                    width=3,
+                    pady=3,
+                ).pack(side="left", padx=(0, 12))
+
+            textos = tk.Frame(head, bg=COR_CARD)
+            textos.pack(side="left", fill="x", expand=True)
 
             tk.Label(
-                title_frame,
+                textos,
                 text=title,
-                font=("Segoe UI", 11, "bold"),
-                fg="white",
-                bg=COR_HEADER_LIGHT
-            ).pack(side="left", padx=15, pady=10)
+                font=fonte(12, "bold"),
+                fg=COR_TEXT_DARK,
+                bg=COR_CARD,
+                anchor="w",
+            ).pack(fill="x")
 
-        self.content_frame = tk.Frame(content, bg=COR_CARD)
-        self.content_frame.pack(fill="both", expand=True, padx=15, pady=15)
+            if subtitle:
+                tk.Label(
+                    textos,
+                    text=subtitle,
+                    font=fonte(9),
+                    fg=COR_TEXT_LIGHT,
+                    bg=COR_CARD,
+                    anchor="w",
+                ).pack(fill="x")
+
+            self.head_frame = head
+            tk.Frame(self, bg=COR_BORDER, height=1).pack(fill="x")
+
+        self.content_frame = tk.Frame(self, bg=COR_CARD)
+        self.content_frame.pack(fill="both", expand=True, padx=padding, pady=(14 if padding else 0, padding))
 
 
-class StyledEntry(tk.Frame):
-    def __init__(self, parent, label_text, width=150, **kwargs):
+class _CampoBase(tk.Frame):
+    def __init__(self, parent, label_text):
         super().__init__(parent, bg=COR_CARD)
-
         tk.Label(
             self,
             text=label_text,
-            font=("Segoe UI", 9, "bold"),
+            font=fonte(9, "bold"),
             bg=COR_CARD,
-            fg=COR_TEXT_DARK
-        ).pack(anchor="w", pady=(0, 5))
+            fg=COR_TEXT_LIGHT,
+            anchor="w",
+        ).pack(fill="x", pady=(0, 5))
 
-        entry_frame = tk.Frame(self, bg=COR_BORDER, bd=1)
-        entry_frame.pack(fill="x")
+
+class StyledEntry(_CampoBase):
+    """Rótulo + campo de texto com contorno que acende ao receber o foco."""
+
+    def __init__(self, parent, label_text, width=150, **kwargs):
+        super().__init__(parent, label_text)
 
         self.entry = tk.Entry(
-            entry_frame,
-            font=("Segoe UI", 10),
-            bg="white",
+            self,
+            font=fonte(10),
+            bg=COR_CARD,
             fg=COR_TEXT_DARK,
+            insertbackground=COR_TEXT_DARK,
             relief="flat",
-            bd=5
+            bd=7,
+            highlightthickness=1,
+            highlightbackground=COR_BORDER_FORTE,
+            highlightcolor=COR_PRIMARIA,
+            selectbackground=COR_PRIMARIA_SUAVE,
+            selectforeground=COR_TEXT_DARK,
         )
-        self.entry.pack(fill="both", expand=True)
+        self.entry.pack(fill="x")
 
     def get(self):
         return self.entry.get()
@@ -79,23 +131,17 @@ class StyledEntry(tk.Frame):
         self.entry.insert(index, string)
 
 
-class StyledCombobox(tk.Frame):
-    def __init__(self, parent, label_text, values, width=18, **kwargs):
-        super().__init__(parent, bg=COR_CARD)
+class StyledCombobox(_CampoBase):
+    """Rótulo + combobox ttk no estilo do tema."""
 
-        tk.Label(
-            self,
-            text=label_text,
-            font=("Segoe UI", 9, "bold"),
-            bg=COR_CARD,
-            fg=COR_TEXT_DARK
-        ).pack(anchor="w", pady=(0, 5))
+    def __init__(self, parent, label_text, values, width=18, **kwargs):
+        super().__init__(parent, label_text)
 
         self.combo = ttk.Combobox(
             self,
             values=values,
             width=width,
-            font=("Segoe UI", 10),
+            font=fonte(10),
             state="readonly"
         )
         self.combo.pack(fill="x")
@@ -113,35 +159,94 @@ class StyledCombobox(tk.Frame):
         self.combo.bind(event, handler)
 
 
-class ModernButton(tk.Button):
-    def __init__(self, master, text, command, btn_type="primary", icon="", **kwargs):
-        colors = {
-            "primary": (COR_BTN_PRIMARY, COR_BTN_PRIMARY_HOVER),
-            "success": (COR_BTN_SUCCESS, COR_BTN_SUCCESS_HOVER),
-            "secondary": (COR_BTN_SECONDARY, COR_BTN_SECONDARY_HOVER)
-        }
+class ModernButton(tk.Label):
+    """Botão plano com estado de hover; funciona igual no Windows, macOS e Linux.
 
-        bg_color, hover_color = colors.get(btn_type, colors["primary"])
-        display_text = f"{icon} {text}" if icon else text
+    ``btn_type``: "primary" (azul), "success" (verde-petróleo) ou "secondary" (contornado).
+    """
+
+    _CORES = {
+        # fundo, fundo hover, texto, borda
+        "primary": (COR_BTN_PRIMARY, COR_BTN_PRIMARY_HOVER, "white", COR_BTN_PRIMARY),
+        "success": (COR_BTN_SUCCESS, COR_BTN_SUCCESS_HOVER, "white", COR_BTN_SUCCESS),
+        "secondary": (COR_BTN_SECONDARY, COR_BTN_SECONDARY_HOVER, COR_TEXT_DARK, COR_BORDER_FORTE),
+    }
+
+    def __init__(self, master, text, command, btn_type="primary", icon="", **kwargs):
+        bg, hover, fg, borda = self._CORES.get(btn_type, self._CORES["primary"])
+        display_text = f"{icon}  {text}" if icon else text
 
         super().__init__(
             master,
             text=display_text,
-            command=command,
-            bg=bg_color,
-            fg="white",
-            font=("Segoe UI", 10, "bold"),
-            relief="flat",
+            bg=bg,
+            fg=fg,
+            font=fonte(10, "bold"),
             cursor="hand2",
-            padx=25,
+            padx=22,
             pady=10,
-            activebackground=hover_color,
-            activeforeground="white",
+            highlightthickness=1,
+            highlightbackground=borda,
+            highlightcolor=COR_PRIMARIA,
+            takefocus=1,
             **kwargs
         )
 
-        self.bg_color = bg_color
-        self.hover_color = hover_color
+        self.command = command
+        self.bg_color = bg
+        self.hover_color = hover
 
         self.bind("<Enter>", lambda e: self.config(bg=self.hover_color))
         self.bind("<Leave>", lambda e: self.config(bg=self.bg_color))
+        self.bind("<ButtonRelease-1>", self._clicar)
+        self.bind("<Return>", self._clicar)
+        self.bind("<space>", self._clicar)
+
+    def _clicar(self, event=None):
+        if self.command:
+            self.command()
+
+    def invoke(self):
+        self._clicar()
+
+
+class KpiTile(tk.Frame):
+    """Indicador numérico em destaque (rótulo, valor e legenda)."""
+
+    def __init__(self, parent, rotulo, valor, legenda="", escuro=False, **kwargs):
+        bg = COR_HEADER if escuro else COR_CARD
+        super().__init__(
+            parent,
+            bg=bg,
+            highlightthickness=0 if escuro else 1,
+            highlightbackground=COR_BORDER,
+            **kwargs
+        )
+
+        tk.Label(
+            self,
+            text=rotulo.upper(),
+            font=fonte(8, "bold"),
+            fg=COR_HEADER_TEXTO if escuro else COR_TEXT_LIGHT,
+            bg=bg,
+            anchor="w",
+        ).pack(fill="x", padx=18, pady=(14, 2))
+
+        self.lbl_valor = tk.Label(
+            self,
+            text=valor,
+            font=fonte(22 if escuro else 18, "bold"),
+            fg=COR_DESTAQUE_KPI if escuro else COR_TEXT_DARK,
+            bg=bg,
+            anchor="w",
+        )
+        self.lbl_valor.pack(fill="x", padx=18)
+
+        tk.Label(
+            self,
+            text=legenda,
+            font=fonte(8),
+            fg=COR_HEADER_TEXTO if escuro else COR_TEXTO_SUTIL,
+            bg=bg,
+            anchor="w",
+        ).pack(fill="x", padx=18, pady=(0, 14))

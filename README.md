@@ -33,15 +33,20 @@ Integração com tabelas de recomendação baseadas na **ABNT NBR 6122**, oferec
 
 ## 📸 Capturas de Tela
 
-| Interface Principal | Tabelas Normativas |
-|:-------------------:|:------------------:|
-| *Preenchimento de parâmetros e cálculo* | *Consulta de padrões de norma* |
-| ![Interface Principal](assets/interfaceprincipal.png) | ![Tabelas](assets/tabelarecomendada1.png) |
+| Interface Principal | Resultados |
+|:-------------------:|:----------:|
+| *Preenchimento de parâmetros e armadura* | *Indicadores, estacas e resumo por bitola* |
+| ![Interface Principal](assets/interfaceprincipal.png) | ![Resultados](assets/resultados.png) |
+
+| Detalhamento Técnico | Tabelas Normativas |
+|:--------------------:|:------------------:|
+| *Seção A-A e vista lateral da estaca* | *Consulta de padrões de norma* |
+| ![Detalhamento](assets/detalhamento.png) | ![Tabelas](assets/tabelarecomendada1.png) |
 
 
 ## ▶️ Como Executar
 
-Requisitos: **Python 3.9+** com Tkinter (já incluso no Python para Windows e macOS; no Linux, `sudo apt install python3-tk`). Não há dependências externas.
+Requisitos: **Python 3.9+** com Tkinter (já incluso no Python para Windows e macOS; no Linux, `sudo apt install python3-tk`). Não há dependências externas: o visual moderno é feito com um tema próprio em `sysinfra/ui/tema.py`, sem bibliotecas adicionais.
 
 ```bash
 git clone https://github.com/monteirocarloss021/ProjetoCEPE_sysINFRA.git
@@ -76,7 +81,7 @@ ProjetoCEPE_sysINFRA/
 │   │   └── txt.py               # Exportação do memorial de cálculo (.TXT)
 │   └── ui/                      # Interface gráfica (Tkinter)
 │       ├── app.py               # Janela principal e ações dos botões
-│       ├── tema.py              # Paleta de cores
+│       ├── tema.py              # Identidade visual: paleta, fontes e estilos ttk
 │       ├── widgets.py           # Componentes visuais reutilizáveis
 │       ├── formulario.py        # Formulário de entrada + recomendações automáticas
 │       ├── painel_resultados.py # Aba "Relatório e Quantitativos"
@@ -108,7 +113,7 @@ O desenvolvimento do algoritmo de cálculo e as tabelas de recomendação baseia
 ## 🛠️ Tecnologias Utilizadas
 
 * **Linguagem:** Python
-* **Interface Gráfica:** Tkinter / CustomTkinter (Desktop)
+* **Interface Gráfica:** Tkinter + ttk com tema visual próprio (sem dependências externas)
 * **Cálculo:** Algoritmos de conversão de geometria linear para massa (kg) baseados em densidade linear nominal.
 
 ---
