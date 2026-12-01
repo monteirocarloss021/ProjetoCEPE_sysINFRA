@@ -39,6 +39,64 @@ Integração com tabelas de recomendação baseadas na **ABNT NBR 6122**, oferec
 | ![Interface Principal](assets/interfaceprincipal.png) | ![Tabelas](assets/tabelarecomendada1.png) |
 
 
+## ▶️ Como Executar
+
+Requisitos: **Python 3.9+** com Tkinter (já incluso no Python para Windows e macOS; no Linux, `sudo apt install python3-tk`). Não há dependências externas.
+
+```bash
+git clone https://github.com/monteirocarloss021/ProjetoCEPE_sysINFRA.git
+cd ProjetoCEPE_sysINFRA
+python main.py          # ou: python -m sysinfra
+```
+
+Opcionalmente, é possível instalar como pacote e abrir pelo comando `sysinfra`:
+
+```bash
+pip install .
+sysinfra
+```
+
+## 🗂️ Estrutura do Projeto
+
+O código é organizado em camadas, separando a lógica de engenharia da interface gráfica:
+
+```
+ProjetoCEPE_sysINFRA/
+├── main.py                      # Ponto de entrada da aplicação
+├── sysinfra/                    # Pacote principal
+│   ├── __main__.py              # Permite "python -m sysinfra"
+│   ├── dados/
+│   │   ├── aco.py               # Massa linear por bitola (NBR 7480) e fator de perda
+│   │   └── recomendacoes.py     # Tabelas Hélice Contínua, Raiz, Escavada, N4 e N5
+│   ├── modelos/
+│   │   └── estaca.py            # Classe Estaca (geometria + armaduras N1 a N5)
+│   ├── calculo/
+│   │   └── quantitativos.py     # Cálculo do peso de aço por bitola
+│   ├── relatorio/
+│   │   └── txt.py               # Exportação do memorial de cálculo (.TXT)
+│   └── ui/                      # Interface gráfica (Tkinter)
+│       ├── app.py               # Janela principal e ações dos botões
+│       ├── tema.py              # Paleta de cores
+│       ├── widgets.py           # Componentes visuais reutilizáveis
+│       ├── formulario.py        # Formulário de entrada + recomendações automáticas
+│       ├── painel_resultados.py # Aba "Relatório e Quantitativos"
+│       ├── visualizador.py      # Aba "Detalhamento Técnico" (desenhos)
+│       └── aba_recomendacoes.py # Aba "Tabelas de Recomendação"
+├── tests/                       # Testes automatizados (unittest)
+├── assets/                      # Logos e capturas de tela
+└── prototipos/                  # Versões anteriores (histórico)
+```
+
+As camadas `dados`, `modelos`, `calculo` e `relatorio` não dependem do Tkinter, por isso podem ser testadas e reaproveitadas (por exemplo, em scripts ou em uma futura versão web).
+
+## ✅ Testes
+
+```bash
+python -m unittest discover -s tests -t .
+```
+
+Os valores esperados dos testes foram obtidos com o protótipo original, garantindo que a modularização não alterou os resultados de cálculo.
+
 ## 📚 Normas de Referência
 
 O desenvolvimento do algoritmo de cálculo e as tabelas de recomendação baseiam-se nas seguintes normas técnicas:

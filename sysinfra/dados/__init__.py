@@ -1,0 +1,28 @@
+"""Dados de engenharia: tabela de aço e tabelas de recomendação."""
+
+from .aco import BITOLAS_DISPONIVEIS, FATOR_PERDA, TABELA_ACO, peso_linear
+from .recomendacoes import (
+    DIAMETROS_ESCAVADA,
+    DIAMETROS_HELICE,
+    DIAMETROS_RAIZ,
+    TABELA_ESCAVADA_COMPLETA,
+    TABELA_HELICE_COMPLETA,
+    TABELA_N4_HELICE,
+    TABELA_N5_HELICE,
+    TABELA_RAIZ_COMPLETA,
+)
+
+__all__ = [
+    "BITOLAS_DISPONIVEIS",
+    "FATOR_PERDA",
+    "TABELA_ACO",
+    "peso_linear",
+    "DIAMETROS_ESCAVADA",
+    "DIAMETROS_HELICE",
+    "DIAMETROS_RAIZ",
+    "TABELA_ESCAVADA_COMPLETA",
+    "TABELA_HELICE_COMPLETA",
+    "TABELA_N4_HELICE",
+    "TABELA_N5_HELICE",
+    "TABELA_RAIZ_COMPLETA",
+]
