@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sysinfra"
+version = "1.0.0"
+description = "Sistema de Dimensionamento e Quantificação de Fundações Profundas"
+readme = "README.md"
+requires-python = ">=3.9"
+authors = [{ name = "ASP Monteiro" }]
+dependencies = []
+
+[project.gui-scripts]
+sysinfra = "sysinfra.ui.app:main"
+
+[tool.setuptools.packages.find]
+include = ["sysinfra*"]
