@@ -10,7 +10,20 @@ from ..relatorio import gerar_relatorio_txt, nome_sugerido_relatorio
 from .aba_recomendacoes import construir_aba_recomendacoes
 from .formulario import FormularioEstaca, ValidacaoError
 from .painel_resultados import PainelResultados
-from .tema import COR_CARD, COR_FUNDO, COR_HEADER, COR_TEXT_DARK
+from .tema import (
+    COR_BORDER,
+    COR_CARD,
+    COR_FUNDO,
+    COR_HEADER,
+    COR_HEADER_2,
+    COR_HEADER_TEXTO,
+    COR_HEADER_TEXTO_2,
+    COR_PRIMARIA,
+    COR_TEXT_DARK,
+    COR_TEXT_LIGHT,
+    aplicar_tema,
+    fonte,
+)
 from .visualizador import VisualizadorTecnicoAvancado
 from .widgets import ModernButton
 
@@ -40,6 +53,8 @@ class SysInfraApp:
         self.janela.title("SysInfra - Sistema de Dimensionamento de Fundações")
         self.janela.geometry("1200x800")
         self.janela.configure(bg=COR_FUNDO)
+        self.janela.minsize(1100, 700)
+        aplicar_tema(self.janela)
         self._maximizar()
 
         self._criar_cabecalho()
@@ -47,8 +62,10 @@ class SysInfraApp:
         self._criar_area_rolavel()
 
         # A partir daqui todos os widgets vão para self.main_frame
+        self._criar_titulo_pagina()
+
         self.formulario = FormularioEstaca(self.main_frame)
-        self.formulario.pack(fill="x", padx=25, pady=15)
+        self.formulario.pack(fill="x", padx=32, pady=(0, 16))
 
         self._criar_botoes()
         self._criar_abas()
@@ -70,62 +87,113 @@ class SysInfraApp:
                 pass
 
     def _criar_cabecalho(self):
-        frame_header = tk.Frame(self.janela, bg=COR_HEADER, height=100)
+        frame_header = tk.Frame(self.janela, bg=COR_HEADER, height=78)
         frame_header.pack(fill="x", side="top")
         frame_header.pack_propagate(False)
 
-        header_content = tk.Frame(frame_header, bg=COR_HEADER)
-        header_content.pack(expand=True)
+        # Marca: logo ITA + nome do produto
+        marca = tk.Frame(frame_header, bg=COR_HEADER)
+        marca.pack(side="left", fill="y", padx=(28, 0))
 
-        self._adicionar_logo(header_content, "logo_ita.png", 5)
+        self._adicionar_logo(marca, "logo_ita.png", 5, padx=(0, 18))
+        tk.Frame(marca, bg=COR_HEADER_2, width=1).pack(side="left", fill="y", pady=18)
 
-        text_container = tk.Frame(header_content, bg=COR_HEADER)
-        text_container.pack(side="left", padx=30)
+        text_container = tk.Frame(marca, bg=COR_HEADER)
+        text_container.pack(side="left", padx=18)
 
         tk.Label(
             text_container,
             text="SysInfra",
-            font=("Segoe UI", 20, "bold"),
+            font=fonte(18, "bold"),
             fg="white",
             bg=COR_HEADER
         ).pack(anchor="w")
 
         tk.Label(
             text_container,
-            text="Sistema de Dimensionamento e Quantificação de Fundações Profundas",
-            font=("Segoe UI", 10),
-            fg="#B0C4DE",
+            text="Dimensionamento e quantificação de fundações profundas",
+            font=fonte(9),
+            fg=COR_HEADER_TEXTO,
             bg=COR_HEADER
         ).pack(anchor="w")
 
+        # Lado direito: créditos do projeto + logo CEPE
+        direita = tk.Frame(frame_header, bg=COR_HEADER)
+        direita.pack(side="right", fill="y", padx=(0, 28))
+
+        self._adicionar_logo(direita, "logo_cepe.png", 18, side="right", padx=(18, 0))
+
+        creditos = tk.Frame(direita, bg=COR_HEADER)
+        creditos.pack(side="right")
         tk.Label(
-            text_container,
-            text="Projeto ASP Monteiro | ITA-CEPE 2026",
-            font=("Segoe UI", 9, "italic"),
-            fg="#8AA8C8",
-            bg=COR_HEADER
-        ).pack(anchor="w", pady=(3, 0))
+            creditos,
+            text="Projeto ASP Monteiro",
+            font=fonte(9, "bold"),
+            fg=COR_HEADER_TEXTO,
+            bg=COR_HEADER,
+            anchor="e",
+        ).pack(anchor="e")
+        tk.Label(
+            creditos,
+            text="ITA · CEPE 2026",
+            font=fonte(9),
+            fg=COR_HEADER_TEXTO_2,
+            bg=COR_HEADER,
+            anchor="e",
+        ).pack(anchor="e")
 
-        self._adicionar_logo(header_content, "logo_cepe.png", 14)
+        # Filete de destaque sob o cabeçalho
+        tk.Frame(self.janela, bg=COR_PRIMARIA, height=3).pack(fill="x", side="top")
 
-    def _adicionar_logo(self, parent, nome_arquivo, fator_reducao):
+    def _adicionar_logo(self, parent, nome_arquivo, fator_reducao, side="left", padx=20):
         img = _carregar_logo(nome_arquivo, fator_reducao)
         if img is not None:
             self._logos.append(img)
-            tk.Label(parent, image=img, bg=COR_HEADER).pack(side="left", padx=20)
+            tk.Label(parent, image=img, bg=COR_HEADER).pack(side=side, padx=padx)
 
     def _criar_rodape(self):
-        footer = tk.Frame(self.janela, bg=COR_HEADER, height=35)
+        footer = tk.Frame(self.janela, bg=COR_CARD, height=34)
         footer.pack(side="bottom", fill="x")
         footer.pack_propagate(False)
+        tk.Frame(footer, bg=COR_BORDER, height=1).pack(fill="x", side="top")
 
         tk.Label(
             footer,
-            text="© 2026 Instituto Tecnológico de Aeronáutica (ITA) | Desenvolvido por Asp Monteiro - DT-INF",
-            bg=COR_HEADER,
-            fg="#B0C4DE",
-            font=("Segoe UI", 8)
-        ).pack(pady=8)
+            text="© 2026 Instituto Tecnológico de Aeronáutica (ITA)  ·  Desenvolvido por Asp Monteiro - DT-INF",
+            bg=COR_CARD,
+            fg=COR_TEXT_LIGHT,
+            font=fonte(8)
+        ).pack(side="left", padx=32)
+
+        tk.Label(
+            footer,
+            text="ABNT NBR 6122  ·  NBR 6118  ·  NBR 7480",
+            bg=COR_CARD,
+            fg=COR_TEXT_LIGHT,
+            font=fonte(8)
+        ).pack(side="right", padx=32)
+
+    def _criar_titulo_pagina(self):
+        titulo = tk.Frame(self.main_frame, bg=COR_FUNDO)
+        titulo.pack(fill="x", padx=32, pady=(26, 18))
+
+        tk.Label(
+            titulo,
+            text="Quantitativo de aço em estacas",
+            font=fonte(20, "bold"),
+            fg=COR_TEXT_DARK,
+            bg=COR_FUNDO,
+            anchor="w",
+        ).pack(fill="x")
+
+        tk.Label(
+            titulo,
+            text="Informe a geometria e a armadura, adicione as estacas da obra e calcule o consumo de aço por bitola.",
+            font=fonte(10),
+            fg=COR_TEXT_LIGHT,
+            bg=COR_FUNDO,
+            anchor="w",
+        ).pack(fill="x", pady=(4, 0))
 
     def _criar_area_rolavel(self):
         """Canvas + scrollbar entre cabeçalho e rodapé (roda do mouse, PgUp/PgDn, Home/End)."""
@@ -164,45 +232,53 @@ class SysInfraApp:
         self._main_canvas.yview_scroll(int(-1 * (event.delta / 120)), "units")
 
     def _criar_botoes(self):
-        frame_btns = tk.Frame(self.main_frame, bg=COR_FUNDO)
-        frame_btns.pack(fill="x", padx=25, pady=(0, 15))
+        barra = tk.Frame(
+            self.main_frame,
+            bg=COR_CARD,
+            highlightthickness=1,
+            highlightbackground=COR_BORDER,
+        )
+        barra.pack(fill="x", padx=32, pady=(0, 24))
 
-        btn_container = tk.Frame(frame_btns, bg=COR_FUNDO)
-        btn_container.pack()
+        dica = tk.Frame(barra, bg=COR_CARD)
+        dica.pack(side="left", padx=20, pady=14)
+        tk.Label(
+            dica,
+            text="Fluxo de trabalho",
+            font=fonte(10, "bold"),
+            fg=COR_TEXT_DARK,
+            bg=COR_CARD,
+            anchor="w",
+        ).pack(fill="x")
+        tk.Label(
+            dica,
+            text="1. Adicione cada estaca    2. Calcule os quantitativos    3. Exporte o memorial de cálculo",
+            font=fonte(9),
+            fg=COR_TEXT_LIGHT,
+            bg=COR_CARD,
+            anchor="w",
+        ).pack(fill="x")
 
-        ModernButton(btn_container, "ADICIONAR ESTACA", self.adicionar_click, "success", "✚").pack(side="left", padx=5)
-        ModernButton(btn_container, "CALCULAR QUANTITATIVOS", self.calcular_click, "primary", "▶").pack(side="left", padx=5)
-        ModernButton(btn_container, "EXPORTAR RELATÓRIO (.TXT)", self.salvar_click, "secondary", "📄").pack(side="left", padx=5)
+        btn_container = tk.Frame(barra, bg=COR_CARD)
+        btn_container.pack(side="right", padx=16, pady=14)
+
+        ModernButton(btn_container, "Exportar relatório (.txt)", self.salvar_click, "secondary", "⤓").pack(side="right", padx=(8, 0))
+        ModernButton(btn_container, "Calcular quantitativos", self.calcular_click, "primary", "▶").pack(side="right", padx=(8, 0))
+        ModernButton(btn_container, "Adicionar estaca", self.adicionar_click, "success", "+").pack(side="right")
 
     def _criar_abas(self):
-        style = ttk.Style()
-        style.theme_use("clam")
-        style.configure("TNotebook", background=COR_FUNDO, borderwidth=0)
-        style.configure(
-            "TNotebook.Tab",
-            background=COR_CARD,
-            foreground=COR_TEXT_DARK,
-            padding=[20, 10],
-            font=("Segoe UI", 10, "bold")
-        )
-        style.map(
-            "TNotebook.Tab",
-            background=[("selected", COR_HEADER)],
-            foreground=[("selected", "white")]
-        )
-
         self.notebook = ttk.Notebook(self.main_frame)
-        self.notebook.pack(fill="both", expand=True, padx=25, pady=(0, 15))
+        self.notebook.pack(fill="both", expand=True, padx=32, pady=(0, 28))
 
         # Aba 1: relatório e quantitativos
         self.painel = PainelResultados(self.notebook, on_selecionar=self._selecionar_estaca)
-        self.notebook.add(self.painel, text="📊  RELATÓRIO E QUANTITATIVOS")
+        self.notebook.add(self.painel, text="Relatório e quantitativos")
 
         # Aba 2: detalhamento técnico
-        tab_desenho = tk.Frame(self.notebook, bg="white")
-        self.notebook.add(tab_desenho, text="📐  DETALHAMENTO TÉCNICO")
+        tab_desenho = tk.Frame(self.notebook, bg=COR_FUNDO)
+        self.notebook.add(tab_desenho, text="Detalhamento técnico")
         self.visualizador = VisualizadorTecnicoAvancado(tab_desenho)
-        self.visualizador.pack(fill="both", expand=True, padx=10, pady=10)
+        self.visualizador.pack(fill="both", expand=True, pady=(16, 0))
 
         # Aba 3: tabelas de recomendação
         construir_aba_recomendacoes(self.notebook, self._on_mousewheel)

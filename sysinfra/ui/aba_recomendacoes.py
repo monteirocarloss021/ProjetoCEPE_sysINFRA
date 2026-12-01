@@ -8,10 +8,33 @@ from ..dados.recomendacoes import (
     TABELA_HELICE_COMPLETA,
     TABELA_RAIZ_COMPLETA,
 )
-from .tema import COR_BORDER, COR_HEADER, COR_HEADER_LIGHT, COR_TEXT_DARK
+from .tema import (
+    COR_AVISO_BORDA,
+    COR_AVISO_FUNDO,
+    COR_AVISO_TEXTO,
+    COR_BORDER,
+    COR_CARD,
+    COR_FUNDO,
+    COR_HEADER,
+    COR_HEADER_LIGHT,
+    COR_INFO_BORDA,
+    COR_INFO_FUNDO,
+    COR_INFO_TEXTO,
+    COR_PRIMARIA_SUAVE,
+    COR_SUPERFICIE_2,
+    COR_TEXT_DARK,
+    COR_TEXT_LIGHT,
+    COR_TEXTO,
+    fonte,
+    fonte_mono,
+)
 
 # Cores alternadas das linhas das tabelas
-CORES_LINHAS = ["white", "#F8F9FA"]
+CORES_LINHAS = [COR_CARD, COR_SUPERFICIE_2]
+
+# Cabeçalhos das tabelas
+COR_TH = COR_HEADER
+COR_TH_2 = COR_PRIMARIA_SUAVE
 
 
 def construir_aba_recomendacoes(notebook, on_mousewheel_principal):
@@ -20,34 +43,50 @@ def construir_aba_recomendacoes(notebook, on_mousewheel_principal):
     ``on_mousewheel_principal`` é o handler de rolagem da janela principal,
     restaurado quando o mouse sai da área rolável desta aba.
     """
-    tab_rec = tk.Frame(notebook, bg="white")
-    notebook.add(tab_rec, text="★  TABELAS DE RECOMENDAÇÃO")
+    tab_rec = tk.Frame(notebook, bg=COR_FUNDO)
+    notebook.add(tab_rec, text="Tabelas de recomendação")
 
-    header_rec = tk.Frame(tab_rec, bg=COR_HEADER, height=70)
-    header_rec.pack(fill="x")
-    header_rec.pack_propagate(False)
+    card = tk.Frame(tab_rec, bg=COR_CARD, highlightthickness=1, highlightbackground=COR_BORDER)
+    card.pack(fill="both", expand=True, pady=(16, 0))
+
+    header_rec = tk.Frame(card, bg=COR_CARD)
+    header_rec.pack(fill="x", padx=30, pady=(22, 16))
 
     tk.Label(
         header_rec,
-        text="Tabelas de Dimensionamento Padrão - Estacas Profundas",
-        font=("Segoe UI", 16, "bold"),
-        fg="white",
-        bg=COR_HEADER
-    ).pack(expand=True)
+        text="Tabelas de dimensionamento padrão",
+        font=fonte(16, "bold"),
+        fg=COR_TEXT_DARK,
+        bg=COR_CARD,
+        anchor="w",
+    ).pack(fill="x")
 
-    frame_rec_scroll = tk.Frame(tab_rec, bg="white")
-    frame_rec_scroll.pack(fill="both", expand=True, padx=20, pady=10)
+    tk.Label(
+        header_rec,
+        text="Armaduras de referência para estacas profundas, usadas no preenchimento automático do formulário",
+        font=fonte(10),
+        fg=COR_TEXT_LIGHT,
+        bg=COR_CARD,
+        anchor="w",
+    ).pack(fill="x", pady=(3, 0))
 
-    canvas_rec = tk.Canvas(frame_rec_scroll, bg="white", highlightthickness=0)
+    tk.Frame(card, bg=COR_BORDER, height=1).pack(fill="x")
+
+    frame_rec_scroll = tk.Frame(card, bg=COR_CARD)
+    frame_rec_scroll.pack(fill="both", expand=True, padx=20, pady=(10, 16))
+
+    canvas_rec = tk.Canvas(frame_rec_scroll, bg=COR_CARD, highlightthickness=0)
     scrollbar_rec = ttk.Scrollbar(frame_rec_scroll, orient="vertical", command=canvas_rec.yview)
-    scrollable_rec = tk.Frame(canvas_rec, bg="white")
+    scrollable_rec = tk.Frame(canvas_rec, bg=COR_CARD)
 
     scrollable_rec.bind(
         "<Configure>",
         lambda e: canvas_rec.configure(scrollregion=canvas_rec.bbox("all"))
     )
 
-    canvas_rec.create_window((0, 0), window=scrollable_rec, anchor="nw")
+    janela_rec = canvas_rec.create_window((0, 0), window=scrollable_rec, anchor="nw")
+    # Conteúdo acompanha a largura disponível
+    canvas_rec.bind("<Configure>", lambda e: canvas_rec.itemconfig(janela_rec, width=e.width))
     canvas_rec.configure(yscrollcommand=scrollbar_rec.set)
 
     canvas_rec.pack(side="left", fill="both", expand=True)
@@ -73,24 +112,24 @@ def construir_aba_recomendacoes(notebook, on_mousewheel_principal):
 
 
 def _separador(parent):
-    separator = tk.Frame(parent, bg=COR_BORDER, height=3)
-    separator.pack(fill="x", padx=10, pady=40)
+    separator = tk.Frame(parent, bg=COR_BORDER, height=1)
+    separator.pack(fill="x", padx=10, pady=24)
 
 
 def _secao_helice(parent):
     """9.1 Estaca Hélice Contínua."""
-    helice_container = tk.Frame(parent, bg="white")
+    helice_container = tk.Frame(parent, bg=COR_CARD)
     helice_container.pack(fill="both", expand=True, padx=10, pady=20)
 
     tk.Label(
         helice_container,
-        text="9.1 ESTACA HÉLICE CONTÍNUA",
-        font=("Segoe UI", 18, "bold"),
-        fg=COR_HEADER,
-        bg="white"
-    ).pack(anchor="w", pady=(0, 20))
+        text="9.1  Estaca hélice contínua",
+        font=fonte(15, "bold"),
+        fg=COR_TEXT_DARK,
+        bg=COR_CARD
+    ).pack(anchor="w", pady=(0, 14))
 
-    tabela_helice_frame = tk.Frame(helice_container, bg="white", bd=2, relief="solid")
+    tabela_helice_frame = tk.Frame(helice_container, bg=COR_BORDER, highlightthickness=1, highlightbackground=COR_BORDER)
     tabela_helice_frame.pack(fill="both", expand=True)
 
     for i in range(9):
@@ -108,15 +147,13 @@ def _secao_helice(parent):
         lbl = tk.Label(
             tabela_helice_frame,
             text=text,
-            font=("Segoe UI", 11, "bold"),
+            font=fonte(11, "bold"),
             fg="white",
             bg=color,
-            relief="solid",
-            bd=1,
             pady=12,
             justify="center"
         )
-        lbl.grid(row=0, column=col_idx, columnspan=colspan, sticky="nsew")
+        lbl.grid(row=0, column=col_idx, columnspan=colspan, sticky="nsew", padx=(0, 1), pady=(0, 1))
         col_idx += colspan
 
     subheaders = [
@@ -135,15 +172,13 @@ def _secao_helice(parent):
         lbl = tk.Label(
             tabela_helice_frame,
             text=text,
-            font=("Segoe UI", 10, "bold"),
-            fg="white",
-            bg="#5588CC",
-            relief="solid",
-            bd=1,
+            font=fonte(10, "bold"),
+            fg=COR_HEADER,
+            bg=COR_TH_2,
             pady=10,
             justify="center"
         )
-        lbl.grid(row=1, column=i, sticky="nsew")
+        lbl.grid(row=1, column=i, sticky="nsew", padx=(0, 1), pady=(0, 1))
 
     row_num = 2
 
@@ -167,30 +202,28 @@ def _secao_helice(parent):
             lbl = tk.Label(
                 tabela_helice_frame,
                 text=valor,
-                font=("Consolas", 10 if col_idx == 0 else 9),
-                fg=COR_TEXT_DARK,
+                font=fonte_mono(10 if col_idx == 0 else 9),
+                fg=COR_TEXTO,
                 bg=bg,
-                relief="solid",
-                bd=1,
                 pady=8,
                 anchor="center"
             )
-            lbl.grid(row=row_num, column=col_idx, sticky="nsew")
+            lbl.grid(row=row_num, column=col_idx, sticky="nsew", padx=(0, 1), pady=(0, 1))
 
         row_num += 1
 
     for i in range(row_num):
         tabela_helice_frame.rowconfigure(i, weight=1)
 
-    obs_helice_frame = tk.Frame(helice_container, bg="#FFF9E6", bd=2, relief="solid")
+    obs_helice_frame = tk.Frame(helice_container, bg=COR_AVISO_FUNDO, highlightthickness=1, highlightbackground=COR_AVISO_BORDA)
     obs_helice_frame.pack(fill="x", pady=(15, 0))
 
     tk.Label(
         obs_helice_frame,
-        text="⚠ OBSERVAÇÕES IMPORTANTES",
-        font=("Segoe UI", 11, "bold"),
-        fg="#B8860B",
-        bg="#FFF9E6",
+        text="Observações importantes",
+        font=fonte(11, "bold"),
+        fg=COR_AVISO_TEXTO,
+        bg=COR_AVISO_FUNDO,
         anchor="w"
     ).pack(fill="x", padx=15, pady=(10, 5))
 
@@ -205,9 +238,9 @@ def _secao_helice(parent):
     tk.Label(
         obs_helice_frame,
         text=obs_text.strip(),
-        font=("Segoe UI", 9),
-        fg="#664400",
-        bg="#FFF9E6",
+        font=fonte(9),
+        fg=COR_AVISO_TEXTO,
+        bg=COR_AVISO_FUNDO,
         justify="left",
         anchor="w"
     ).pack(fill="x", padx=15, pady=(0, 10))
@@ -215,18 +248,18 @@ def _secao_helice(parent):
 
 def _secao_raiz(parent):
     """9.2 Estaca-Raiz."""
-    raiz_container = tk.Frame(parent, bg="white")
+    raiz_container = tk.Frame(parent, bg=COR_CARD)
     raiz_container.pack(fill="both", expand=True, padx=10, pady=20)
 
     tk.Label(
         raiz_container,
-        text="9.2 ESTACA-RAIZ",
-        font=("Segoe UI", 18, "bold"),
-        fg=COR_HEADER,
-        bg="white"
-    ).pack(anchor="w", pady=(0, 20))
+        text="9.2  Estaca-raiz",
+        font=fonte(15, "bold"),
+        fg=COR_TEXT_DARK,
+        bg=COR_CARD
+    ).pack(anchor="w", pady=(0, 14))
 
-    tabela_raiz_frame = tk.Frame(raiz_container, bg="white", bd=2, relief="solid")
+    tabela_raiz_frame = tk.Frame(raiz_container, bg=COR_BORDER, highlightthickness=1, highlightbackground=COR_BORDER)
     tabela_raiz_frame.pack(fill="both", expand=True)
 
     for i in range(5):
@@ -244,29 +277,25 @@ def _secao_raiz(parent):
         lbl = tk.Label(
             tabela_raiz_frame,
             text=text,
-            font=("Segoe UI", 11, "bold"),
+            font=fonte(11, "bold"),
             fg="white",
-            bg=COR_HEADER_LIGHT,
-            relief="solid",
-            bd=1,
+            bg=COR_TH,
             pady=12,
             justify="center"
         )
-        lbl.grid(row=0, column=i, sticky="nsew")
+        lbl.grid(row=0, column=i, sticky="nsew", padx=(0, 1), pady=(0, 1))
 
     subheader_raiz = ["", "", "Estribo", "", ""]
     for i, text in enumerate(subheader_raiz):
         lbl = tk.Label(
             tabela_raiz_frame,
             text=text,
-            font=("Segoe UI", 10, "bold"),
-            fg="white",
-            bg="#5588CC",
-            relief="solid",
-            bd=1,
+            font=fonte(10, "bold"),
+            fg=COR_HEADER,
+            bg=COR_TH_2,
             pady=8
         )
-        lbl.grid(row=1, column=i, sticky="nsew")
+        lbl.grid(row=1, column=i, sticky="nsew", padx=(0, 1), pady=(0, 1))
 
     row_num = 2
 
@@ -280,25 +309,21 @@ def _secao_raiz(parent):
         diam_label = tk.Label(
             tabela_raiz_frame,
             text=f"{diam}",
-            font=("Consolas", 10, "bold"),
+            font=fonte_mono(10, "bold"),
             fg=COR_TEXT_DARK,
             bg=bg,
-            relief="solid",
-            bd=1,
             pady=8
         )
-        diam_label.grid(row=row_num, column=0, rowspan=len(opcoes), sticky="nsew")
+        diam_label.grid(row=row_num, column=0, rowspan=len(opcoes), sticky="nsew", padx=(0, 1), pady=(0, 1))
 
         tk.Label(
             tabela_raiz_frame,
             text=f"{primeira_opcao['n']} ϕ {primeira_opcao['phi']:.0f}",
-            font=("Consolas", 9),
+            font=fonte_mono(9),
             fg=COR_TEXT_DARK,
             bg=bg,
-            relief="solid",
-            bd=1,
             pady=8
-        ).grid(row=row_num, column=1, sticky="nsew")
+        ).grid(row=row_num, column=1, sticky="nsew", padx=(0, 1), pady=(0, 1))
 
         for col, val in enumerate([
             f"{rec['n2_phi']:.1f}",
@@ -308,14 +333,12 @@ def _secao_raiz(parent):
             tk.Label(
                 tabela_raiz_frame,
                 text=val,
-                font=("Consolas", 9),
-                fg=COR_TEXT_DARK,
+                font=fonte_mono(9),
+                fg=COR_TEXTO,
                 bg=bg,
-                relief="solid",
-                bd=1,
                 pady=8,
                 anchor="center"
-            ).grid(row=row_num, column=col, rowspan=len(opcoes), sticky="nsew")
+            ).grid(row=row_num, column=col, rowspan=len(opcoes), sticky="nsew", padx=(0, 1), pady=(0, 1))
 
         row_num += 1
 
@@ -323,28 +346,26 @@ def _secao_raiz(parent):
             tk.Label(
                 tabela_raiz_frame,
                 text=f"{opcao['n']} ϕ {opcao['phi']:.0f}",
-                font=("Consolas", 9),
-                fg=COR_TEXT_DARK,
+                font=fonte_mono(9),
+                fg=COR_TEXTO,
                 bg=bg,
-                relief="solid",
-                bd=1,
                 pady=8
-            ).grid(row=row_num, column=1, sticky="nsew")
+            ).grid(row=row_num, column=1, sticky="nsew", padx=(0, 1), pady=(0, 1))
 
             row_num += 1
 
     for i in range(row_num):
         tabela_raiz_frame.rowconfigure(i, weight=1)
 
-    obs_raiz_frame = tk.Frame(raiz_container, bg="#E8F5E9", bd=2, relief="solid")
+    obs_raiz_frame = tk.Frame(raiz_container, bg=COR_INFO_FUNDO, highlightthickness=1, highlightbackground=COR_INFO_BORDA)
     obs_raiz_frame.pack(fill="x", pady=(15, 0))
 
     tk.Label(
         obs_raiz_frame,
-        text="📌 REFERÊNCIA",
-        font=("Segoe UI", 11, "bold"),
-        fg="#2E7D32",
-        bg="#E8F5E9",
+        text="Referência",
+        font=fonte(11, "bold"),
+        fg=COR_INFO_TEXTO,
+        bg=COR_INFO_FUNDO,
         anchor="w"
     ).pack(fill="x", padx=15, pady=(10, 5))
 
@@ -352,9 +373,9 @@ def _secao_raiz(parent):
         obs_raiz_frame,
         text="Tabela extraída de: Velloso e Lopes - Engenharia de Fundações; edição 2018, atualizada conforme\n"
              "3462 da ABNT, de Urbano Alonso, publicado na revista Solos & Rochas, vol.16-D páginas 41 a 44-D, abril de 1993.",
-        font=("Segoe UI", 9),
-        fg="#1B5E20",
-        bg="#E8F5E9",
+        font=fonte(9),
+        fg=COR_INFO_TEXTO,
+        bg=COR_INFO_FUNDO,
         justify="left",
         anchor="w"
     ).pack(fill="x", padx=15, pady=(0, 10))
@@ -362,18 +383,18 @@ def _secao_raiz(parent):
 
 def _secao_escavada(parent):
     """9.3 Estacas Escavadas."""
-    escavada_container = tk.Frame(parent, bg="white")
+    escavada_container = tk.Frame(parent, bg=COR_CARD)
     escavada_container.pack(fill="both", expand=True, padx=10, pady=20)
 
     tk.Label(
         escavada_container,
-        text="9.3 ESTACAS ESCAVADAS",
-        font=("Segoe UI", 18, "bold"),
-        fg=COR_HEADER,
-        bg="white"
-    ).pack(anchor="w", pady=(0, 20))
+        text="9.3  Estacas escavadas",
+        font=fonte(15, "bold"),
+        fg=COR_TEXT_DARK,
+        bg=COR_CARD
+    ).pack(anchor="w", pady=(0, 14))
 
-    tabela_escavada_frame = tk.Frame(escavada_container, bg="white", bd=2, relief="solid")
+    tabela_escavada_frame = tk.Frame(escavada_container, bg=COR_BORDER, highlightthickness=1, highlightbackground=COR_BORDER)
     tabela_escavada_frame.pack(fill="both", expand=True)
 
     for i in range(4):
@@ -390,14 +411,12 @@ def _secao_escavada(parent):
         tk.Label(
             tabela_escavada_frame,
             text=text,
-            font=("Segoe UI", 11, "bold"),
+            font=fonte(11, "bold"),
             fg="white",
-            bg=COR_HEADER_LIGHT,
-            relief="solid",
-            bd=1,
+            bg=COR_TH,
             pady=12,
             justify="center"
-        ).grid(row=0, column=i, sticky="nsew")
+        ).grid(row=0, column=i, sticky="nsew", padx=(0, 1), pady=(0, 1))
 
     row_num = 1
 
@@ -418,14 +437,12 @@ def _secao_escavada(parent):
             tk.Label(
                 tabela_escavada_frame,
                 text=valor,
-                font=("Consolas", 10 if col == 0 else 9),
-                fg=COR_TEXT_DARK,
+                font=fonte_mono(10 if col == 0 else 9),
+                fg=COR_TEXTO,
                 bg=bg,
-                relief="solid",
-                bd=1,
                 pady=8,
                 anchor="center"
-            ).grid(row=row_num, column=col, sticky="nsew")
+            ).grid(row=row_num, column=col, sticky="nsew", padx=(0, 1), pady=(0, 1))
 
         row_num += 1
 
@@ -434,15 +451,15 @@ def _secao_escavada(parent):
 
 
 def _referencias_normativas(parent):
-    notas_frame = tk.Frame(parent, bg="#F0F4F8", bd=2, relief="solid")
+    notas_frame = tk.Frame(parent, bg=COR_CARD, highlightthickness=1, highlightbackground=COR_BORDER)
     notas_frame.pack(fill="x", padx=10, pady=(0, 30))
 
     tk.Label(
         notas_frame,
-        text="📚 REFERÊNCIAS NORMATIVAS",
-        font=("Segoe UI", 13, "bold"),
+        text="Referências normativas",
+        font=fonte(13, "bold"),
         fg=COR_HEADER,
-        bg="#F0F4F8"
+        bg=COR_CARD
     ).pack(anchor="w", padx=20, pady=(15, 10))
 
     refs = [
@@ -456,14 +473,14 @@ def _referencias_normativas(parent):
         tk.Label(
             notas_frame,
             text=ref,
-            font=("Segoe UI", 10),
+            font=fonte(10),
             fg=COR_TEXT_DARK,
-            bg="#F0F4F8",
+            bg=COR_CARD,
             anchor="w"
         ).pack(anchor="w", padx=40, pady=3)
 
     tk.Label(
         notas_frame,
         text="",
-        bg="#F0F4F8"
+        bg=COR_CARD
     ).pack(pady=10)

@@ -34,6 +34,11 @@ class FormularioEstaca(tk.Frame):
         self._criar_card_geometria()
         self._criar_card_armadura()
 
+        # Dois cards lado a lado; o de armadura, com mais campos, ganha mais largura
+        self.columnconfigure(0, weight=4, uniform="cards")
+        self.columnconfigure(1, weight=5, uniform="cards")
+        self.rowconfigure(0, weight=1)
+
         self.combo_tipo.bind("<<ComboboxSelected>>", self.aplicar_recomendacao)
         self.entry_diam.combo.bind("<KeyRelease>", self.aplicar_recomendacao)
         self.entry_diam.combo.bind("<<ComboboxSelected>>", self.aplicar_recomendacao)
@@ -43,65 +48,75 @@ class FormularioEstaca(tk.Frame):
     # ------------------------------------------------------------------
 
     def _criar_card_geometria(self):
-        card_geo = ModernCard(self, title="⚙ Parâmetros Geométricos")
-        card_geo.pack(side="left", fill="both", expand=True, padx=(0, 10))
+        card_geo = ModernCard(
+            self,
+            title="Parâmetros geométricos",
+            subtitle="Identificação, tipo e dimensões da estaca",
+            step=1,
+        )
+        card_geo.grid(row=0, column=0, sticky="nsew", padx=(0, 8))
 
         grid_geo = tk.Frame(card_geo.content_frame, bg=COR_CARD)
         grid_geo.pack(fill="both", expand=True)
 
         self.entry_nome = StyledEntry(grid_geo, "Identificação (Ex: P1)")
-        self.entry_nome.grid(row=0, column=0, sticky="ew", padx=5, pady=5)
+        self.entry_nome.grid(row=0, column=0, sticky="ew", padx=6, pady=6)
 
         self.entry_qtd = StyledEntry(grid_geo, "Quantidade")
-        self.entry_qtd.grid(row=0, column=1, sticky="ew", padx=5, pady=5)
+        self.entry_qtd.grid(row=0, column=1, sticky="ew", padx=6, pady=6)
 
         self.combo_tipo = StyledCombobox(grid_geo, "Tipo de Estaca", ["Hélice Contínua", "Raiz", "Escavada"], width=18)
-        self.combo_tipo.grid(row=0, column=2, sticky="ew", padx=5, pady=5)
+        self.combo_tipo.grid(row=0, column=2, sticky="ew", padx=6, pady=6)
         self.combo_tipo.current(0)
 
 
         self.entry_diam = StyledCombobox(grid_geo, "Diâmetro (cm)", values=[str(d) for d in DIAMETROS_HELICE], width=15)
-        self.entry_diam.grid(row=1, column=0, sticky="ew", padx=5, pady=5)
+        self.entry_diam.grid(row=1, column=0, sticky="ew", padx=6, pady=6)
         self.entry_diam.combo['state'] = 'normal'
 
         self.entry_lfuste = StyledEntry(grid_geo, "Comp. Fuste (m)")
-        self.entry_lfuste.grid(row=1, column=1, sticky="ew", padx=5, pady=5)
+        self.entry_lfuste.grid(row=1, column=1, sticky="ew", padx=6, pady=6)
 
         self.entry_larm = StyledEntry(grid_geo, "Comp. Armado (m)")
-        self.entry_larm.grid(row=1, column=2, sticky="ew", padx=5, pady=5)
+        self.entry_larm.grid(row=1, column=2, sticky="ew", padx=6, pady=6)
 
         self.entry_cob = StyledEntry(grid_geo, "Cobrimento (cm)")
-        self.entry_cob.grid(row=1, column=3, sticky="ew", padx=5, pady=5)
+        self.entry_cob.grid(row=1, column=3, sticky="ew", padx=6, pady=6)
         self.entry_cob.entry.insert(0, "3")
 
         self.entry_arranque = StyledEntry(grid_geo, "Arranque (m)")
-        self.entry_arranque.grid(row=2, column=0, sticky="ew", padx=5, pady=5)
+        self.entry_arranque.grid(row=2, column=0, sticky="ew", padx=6, pady=6)
         self.entry_arranque.entry.insert(0, "0")
 
         for i in range(4):
-            grid_geo.columnconfigure(i, weight=1)
+            grid_geo.columnconfigure(i, weight=1, uniform="geo")
 
     def _criar_card_armadura(self):
-        card_arm = ModernCard(self, title="🔩 Detalhamento da Armadura")
-        card_arm.pack(side="right", fill="both", expand=True)
+        card_arm = ModernCard(
+            self,
+            title="Detalhamento da armadura",
+            subtitle="Níveis N1 a N5, sugeridos pelas tabelas de recomendação",
+            step=2,
+        )
+        card_arm.grid(row=0, column=1, sticky="nsew", padx=(8, 0))
 
         grid_arm = tk.Frame(card_arm.content_frame, bg=COR_CARD)
         grid_arm.pack(fill="both", expand=True)
 
         self.entry_n_barras = StyledEntry(grid_arm, "N1 - Barras Longitudinais (qtd)")
-        self.entry_n_barras.grid(row=0, column=0, sticky="ew", padx=5, pady=5)
+        self.entry_n_barras.grid(row=0, column=0, sticky="ew", padx=6, pady=6)
 
         self.combo_bitola_long = StyledCombobox(grid_arm, "N1 - Bitola (mm)", BITOLAS_DISPONIVEIS, width=15)
-        self.combo_bitola_long.grid(row=0, column=1, sticky="ew", padx=5, pady=5)
+        self.combo_bitola_long.grid(row=0, column=1, sticky="ew", padx=6, pady=6)
 
         self.combo_tipo_trans = StyledCombobox(grid_arm, "N2 - Tipo Transversal", ["Helicoidal", "Anelar"], width=18)
-        self.combo_tipo_trans.grid(row=1, column=0, sticky="ew", padx=5, pady=5)
+        self.combo_tipo_trans.grid(row=1, column=0, sticky="ew", padx=6, pady=6)
 
         self.combo_bitola_trans = StyledCombobox(grid_arm, "N2 - Bitola (mm)", BITOLAS_DISPONIVEIS, width=15)
-        self.combo_bitola_trans.grid(row=1, column=1, sticky="ew", padx=5, pady=5)
+        self.combo_bitola_trans.grid(row=1, column=1, sticky="ew", padx=6, pady=6)
 
         self.entry_passo = StyledEntry(grid_arm, "N2 - Espaçamento (cm)")
-        self.entry_passo.grid(row=1, column=2, sticky="ew", padx=5, pady=5)
+        self.entry_passo.grid(row=1, column=2, sticky="ew", padx=6, pady=6)
 
         self.combo_bitola_n3 = StyledCombobox(
             grid_arm,
@@ -109,34 +124,34 @@ class FormularioEstaca(tk.Frame):
             BITOLAS_DISPONIVEIS,
             width=15
         )
-        self.combo_bitola_n3.grid(row=2, column=0, sticky="ew", padx=5, pady=5)
+        self.combo_bitola_n3.grid(row=2, column=0, sticky="ew", padx=6, pady=6)
 
         self.entry_espac_n3 = StyledEntry(grid_arm, "N3 - Espaçamento (m)")
-        self.entry_espac_n3.grid(row=2, column=1, sticky="ew", padx=5, pady=5)
+        self.entry_espac_n3.grid(row=2, column=1, sticky="ew", padx=6, pady=6)
 
         self.entry_n4_espac = StyledEntry(grid_arm, "N4 - Espaçamento (m)")
-        self.entry_n4_espac.grid(row=3, column=0, sticky="ew", padx=5, pady=5)
+        self.entry_n4_espac.grid(row=3, column=0, sticky="ew", padx=6, pady=6)
 
         self.entry_n4_qtd = StyledEntry(grid_arm, "N4 - Quantidade")
-        self.entry_n4_qtd.grid(row=3, column=1, sticky="ew", padx=5, pady=5)
+        self.entry_n4_qtd.grid(row=3, column=1, sticky="ew", padx=6, pady=6)
 
         self.entry_n4_compr = StyledEntry(grid_arm, "N4 - Comprimento (m)")
-        self.entry_n4_compr.grid(row=3, column=2, sticky="ew", padx=5, pady=5)
+        self.entry_n4_compr.grid(row=3, column=2, sticky="ew", padx=6, pady=6)
 
         self.combo_bitola_n4 = StyledCombobox(grid_arm, "N4 - Bitola (mm)", BITOLAS_DISPONIVEIS, width=15)
-        self.combo_bitola_n4.grid(row=3, column=3, sticky="ew", padx=5, pady=5)
+        self.combo_bitola_n4.grid(row=3, column=3, sticky="ew", padx=6, pady=6)
 
         self.entry_n5_qtd = StyledEntry(grid_arm, 'N5 - Qtd ("x" Cabeça)')
-        self.entry_n5_qtd.grid(row=4, column=0, sticky="ew", padx=5, pady=5)
+        self.entry_n5_qtd.grid(row=4, column=0, sticky="ew", padx=6, pady=6)
 
         self.entry_n5_compr = StyledEntry(grid_arm, "N5 - Comprimento (m)")
-        self.entry_n5_compr.grid(row=4, column=1, sticky="ew", padx=5, pady=5)
+        self.entry_n5_compr.grid(row=4, column=1, sticky="ew", padx=6, pady=6)
 
         self.combo_bitola_n5 = StyledCombobox(grid_arm, "N5 - Bitola (mm)", BITOLAS_DISPONIVEIS, width=15)
-        self.combo_bitola_n5.grid(row=4, column=2, sticky="ew", padx=5, pady=5)
+        self.combo_bitola_n5.grid(row=4, column=2, sticky="ew", padx=6, pady=6)
 
         for i in range(4):
-            grid_arm.columnconfigure(i, weight=1)
+            grid_arm.columnconfigure(i, weight=1, uniform="arm")
 
     # ------------------------------------------------------------------
     # Recomendações automáticas
