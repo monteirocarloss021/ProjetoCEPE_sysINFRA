@@ -1,5 +1,6 @@
 """Janela principal do SysInfra: monta a interface e liga os eventos aos cálculos."""
 
+import math
 import os
 import tkinter as tk
 from pathlib import Path
@@ -22,7 +23,9 @@ from .tema import (
     COR_TEXT_DARK,
     COR_TEXT_LIGHT,
     aplicar_tema,
+    ativar_dpi_windows,
     fonte,
+    px,
 )
 from .visualizador import VisualizadorTecnicoAvancado
 from .widgets import ModernButton
@@ -31,13 +34,35 @@ from .widgets import ModernButton
 PASTA_ASSETS = Path(__file__).resolve().parents[2] / "assets"
 
 
-def _carregar_logo(nome_arquivo, fator_reducao):
-    """Procura o logo em assets/, depois na pasta atual. Retorna None se não achar."""
+def _carregar_logo(nome_arquivo, altura_px):
+    """Carrega o logo com ``altura_px`` de altura, mantendo a proporção.
+
+    Usa o Pillow (redimensionamento LANCZOS, nítido) quando instalado; sem ele,
+    recorre à redução inteira do próprio Tk. Procura em assets/ e depois na
+    pasta atual. Retorna None se não achar o arquivo.
+    """
     candidatos = [PASTA_ASSETS / nome_arquivo, Path(nome_arquivo), Path("assets") / nome_arquivo]
     for caminho in candidatos:
+        if not caminho.is_file():
+            continue
         try:
-            return tk.PhotoImage(file=str(caminho)).subsample(fator_reducao, fator_reducao)
-        except (tk.TclError, OSError):
+            from PIL import Image, ImageTk
+        except ImportError:
+            Image = None
+        if Image is not None:
+            try:
+                with Image.open(caminho) as original:
+                    img = original.convert("RGBA")
+                largura = max(1, round(img.width * altura_px / img.height))
+                img = img.resize((largura, altura_px), Image.LANCZOS)
+                return ImageTk.PhotoImage(img)
+            except OSError:
+                pass
+        try:
+            img = tk.PhotoImage(file=str(caminho))
+            fator = max(1, math.ceil(img.height() / altura_px))
+            return img.subsample(fator, fator)
+        except tk.TclError:
             continue
     return None
 
@@ -49,12 +74,13 @@ class SysInfraApp:
         self.lista_estacas = []
         self._logos = []  # mantém referência às imagens (senão o Tk as descarta)
 
+        ativar_dpi_windows()  # antes de criar a janela, para evitar texto borrado
         self.janela = tk.Tk()
         self.janela.title("SysInfra - Sistema de Dimensionamento de Fundações")
         self.janela.geometry("1200x800")
         self.janela.configure(bg=COR_FUNDO)
-        self.janela.minsize(1100, 700)
         aplicar_tema(self.janela)
+        self.janela.minsize(px(1100), px(700))
         self._maximizar()
 
         self._criar_cabecalho()
@@ -65,7 +91,7 @@ class SysInfraApp:
         self._criar_titulo_pagina()
 
         self.formulario = FormularioEstaca(self.main_frame)
-        self.formulario.pack(fill="x", padx=32, pady=(0, 16))
+        self.formulario.pack(fill="x", padx=px(32), pady=(0, px(16)))
 
         self._criar_botoes()
         self._criar_abas()
@@ -87,24 +113,24 @@ class SysInfraApp:
                 pass
 
     def _criar_cabecalho(self):
-        frame_header = tk.Frame(self.janela, bg=COR_HEADER, height=78)
+        frame_header = tk.Frame(self.janela, bg=COR_HEADER, height=px(104))
         frame_header.pack(fill="x", side="top")
         frame_header.pack_propagate(False)
 
         # Marca: logo ITA + nome do produto
         marca = tk.Frame(frame_header, bg=COR_HEADER)
-        marca.pack(side="left", fill="y", padx=(28, 0))
+        marca.pack(side="left", fill="y", padx=(px(28), 0))
 
-        self._adicionar_logo(marca, "logo_ita.png", 5, padx=(0, 18))
-        tk.Frame(marca, bg=COR_HEADER_2, width=1).pack(side="left", fill="y", pady=18)
+        self._adicionar_logo(marca, "logo_ita.png", px(66), padx=(0, px(24)))
+        tk.Frame(marca, bg=COR_HEADER_2, width=1).pack(side="left", fill="y", pady=px(22))
 
         text_container = tk.Frame(marca, bg=COR_HEADER)
-        text_container.pack(side="left", padx=18)
+        text_container.pack(side="left", padx=px(18))
 
         tk.Label(
             text_container,
             text="SysInfra",
-            font=fonte(18, "bold"),
+            font=fonte(20, "bold"),
             fg="white",
             bg=COR_HEADER
         ).pack(anchor="w")
@@ -119,9 +145,9 @@ class SysInfraApp:
 
         # Lado direito: créditos do projeto + logo CEPE
         direita = tk.Frame(frame_header, bg=COR_HEADER)
-        direita.pack(side="right", fill="y", padx=(0, 28))
+        direita.pack(side="right", fill="y", padx=(0, px(28)))
 
-        self._adicionar_logo(direita, "logo_cepe.png", 18, side="right", padx=(18, 0))
+        self._adicionar_logo(direita, "logo_cepe.png", px(84), side="right", padx=(px(22), 0))
 
         creditos = tk.Frame(direita, bg=COR_HEADER)
         creditos.pack(side="right")
@@ -143,16 +169,16 @@ class SysInfraApp:
         ).pack(anchor="e")
 
         # Filete de destaque sob o cabeçalho
-        tk.Frame(self.janela, bg=COR_PRIMARIA, height=3).pack(fill="x", side="top")
+        tk.Frame(self.janela, bg=COR_PRIMARIA, height=px(3)).pack(fill="x", side="top")
 
-    def _adicionar_logo(self, parent, nome_arquivo, fator_reducao, side="left", padx=20):
-        img = _carregar_logo(nome_arquivo, fator_reducao)
+    def _adicionar_logo(self, parent, nome_arquivo, altura_px, side="left", padx=0):
+        img = _carregar_logo(nome_arquivo, altura_px)
         if img is not None:
             self._logos.append(img)
             tk.Label(parent, image=img, bg=COR_HEADER).pack(side=side, padx=padx)
 
     def _criar_rodape(self):
-        footer = tk.Frame(self.janela, bg=COR_CARD, height=34)
+        footer = tk.Frame(self.janela, bg=COR_CARD, height=px(34))
         footer.pack(side="bottom", fill="x")
         footer.pack_propagate(False)
         tk.Frame(footer, bg=COR_BORDER, height=1).pack(fill="x", side="top")
@@ -163,7 +189,7 @@ class SysInfraApp:
             bg=COR_CARD,
             fg=COR_TEXT_LIGHT,
             font=fonte(8)
-        ).pack(side="left", padx=32)
+        ).pack(side="left", padx=px(32))
 
         tk.Label(
             footer,
@@ -171,11 +197,11 @@ class SysInfraApp:
             bg=COR_CARD,
             fg=COR_TEXT_LIGHT,
             font=fonte(8)
-        ).pack(side="right", padx=32)
+        ).pack(side="right", padx=px(32))
 
     def _criar_titulo_pagina(self):
         titulo = tk.Frame(self.main_frame, bg=COR_FUNDO)
-        titulo.pack(fill="x", padx=32, pady=(26, 18))
+        titulo.pack(fill="x", padx=px(32), pady=(px(26), px(18)))
 
         tk.Label(
             titulo,
@@ -193,7 +219,7 @@ class SysInfraApp:
             fg=COR_TEXT_LIGHT,
             bg=COR_FUNDO,
             anchor="w",
-        ).pack(fill="x", pady=(4, 0))
+        ).pack(fill="x", pady=(px(4), 0))
 
     def _criar_area_rolavel(self):
         """Canvas + scrollbar entre cabeçalho e rodapé (roda do mouse, PgUp/PgDn, Home/End)."""
@@ -238,10 +264,10 @@ class SysInfraApp:
             highlightthickness=1,
             highlightbackground=COR_BORDER,
         )
-        barra.pack(fill="x", padx=32, pady=(0, 24))
+        barra.pack(fill="x", padx=px(32), pady=(0, px(24)))
 
         dica = tk.Frame(barra, bg=COR_CARD)
-        dica.pack(side="left", padx=20, pady=14)
+        dica.pack(side="left", padx=px(20), pady=px(14))
         tk.Label(
             dica,
             text="Fluxo de trabalho",
@@ -260,15 +286,15 @@ class SysInfraApp:
         ).pack(fill="x")
 
         btn_container = tk.Frame(barra, bg=COR_CARD)
-        btn_container.pack(side="right", padx=16, pady=14)
+        btn_container.pack(side="right", padx=px(16), pady=px(14))
 
-        ModernButton(btn_container, "Exportar relatório (.txt)", self.salvar_click, "secondary", "⤓").pack(side="right", padx=(8, 0))
-        ModernButton(btn_container, "Calcular quantitativos", self.calcular_click, "primary", "▶").pack(side="right", padx=(8, 0))
+        ModernButton(btn_container, "Exportar relatório (.txt)", self.salvar_click, "secondary", "⤓").pack(side="right", padx=(px(8), 0))
+        ModernButton(btn_container, "Calcular quantitativos", self.calcular_click, "primary", "▶").pack(side="right", padx=(px(8), 0))
         ModernButton(btn_container, "Adicionar estaca", self.adicionar_click, "success", "+").pack(side="right")
 
     def _criar_abas(self):
         self.notebook = ttk.Notebook(self.main_frame)
-        self.notebook.pack(fill="both", expand=True, padx=32, pady=(0, 28))
+        self.notebook.pack(fill="both", expand=True, padx=px(32), pady=(0, px(28)))
 
         # Aba 1: relatório e quantitativos
         self.painel = PainelResultados(self.notebook, on_selecionar=self._selecionar_estaca)
@@ -278,7 +304,7 @@ class SysInfraApp:
         tab_desenho = tk.Frame(self.notebook, bg=COR_FUNDO)
         self.notebook.add(tab_desenho, text="Detalhamento técnico")
         self.visualizador = VisualizadorTecnicoAvancado(tab_desenho)
-        self.visualizador.pack(fill="both", expand=True, pady=(16, 0))
+        self.visualizador.pack(fill="both", expand=True, pady=(px(16), 0))
 
         # Aba 3: tabelas de recomendação
         construir_aba_recomendacoes(self.notebook, self._on_mousewheel)

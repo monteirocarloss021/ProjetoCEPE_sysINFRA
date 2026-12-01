@@ -22,6 +22,7 @@ from .tema import (
     COR_TEXT_LIGHT,
     COR_TEXTO_SUTIL,
     fonte,
+    px,
 )
 
 
@@ -44,7 +45,7 @@ class ModernCard(tk.Frame):
 
         if title:
             head = tk.Frame(self, bg=COR_CARD)
-            head.pack(fill="x", padx=20, pady=(16, 14))
+            head.pack(fill="x", padx=px(20), pady=(px(16), px(14)))
 
             if step is not None:
                 tk.Label(
@@ -54,8 +55,8 @@ class ModernCard(tk.Frame):
                     fg=COR_PRIMARIA,
                     bg=COR_PRIMARIA_SUAVE,
                     width=3,
-                    pady=3,
-                ).pack(side="left", padx=(0, 12))
+                    pady=px(3),
+                ).pack(side="left", padx=(0, px(12)))
 
             textos = tk.Frame(head, bg=COR_CARD)
             textos.pack(side="left", fill="x", expand=True)
@@ -83,7 +84,7 @@ class ModernCard(tk.Frame):
             tk.Frame(self, bg=COR_BORDER, height=1).pack(fill="x")
 
         self.content_frame = tk.Frame(self, bg=COR_CARD)
-        self.content_frame.pack(fill="both", expand=True, padx=padding, pady=(14 if padding else 0, padding))
+        self.content_frame.pack(fill="both", expand=True, padx=px(padding), pady=(px(14) if padding else 0, px(padding)))
 
 
 class _CampoBase(tk.Frame):
@@ -96,7 +97,7 @@ class _CampoBase(tk.Frame):
             bg=COR_CARD,
             fg=COR_TEXT_LIGHT,
             anchor="w",
-        ).pack(fill="x", pady=(0, 5))
+        ).pack(fill="x", pady=(0, px(5)))
 
 
 class StyledEntry(_CampoBase):
@@ -112,7 +113,7 @@ class StyledEntry(_CampoBase):
             fg=COR_TEXT_DARK,
             insertbackground=COR_TEXT_DARK,
             relief="flat",
-            bd=7,
+            bd=px(7),
             highlightthickness=1,
             highlightbackground=COR_BORDER_FORTE,
             highlightcolor=COR_PRIMARIA,
@@ -183,8 +184,8 @@ class ModernButton(tk.Label):
             fg=fg,
             font=fonte(10, "bold"),
             cursor="hand2",
-            padx=22,
-            pady=10,
+            padx=px(22),
+            pady=px(10),
             highlightthickness=1,
             highlightbackground=borda,
             highlightcolor=COR_PRIMARIA,
@@ -230,7 +231,7 @@ class KpiTile(tk.Frame):
             fg=COR_HEADER_TEXTO if escuro else COR_TEXT_LIGHT,
             bg=bg,
             anchor="w",
-        ).pack(fill="x", padx=18, pady=(14, 2))
+        ).pack(fill="x", padx=px(18), pady=(px(14), px(2)))
 
         self.lbl_valor = tk.Label(
             self,
@@ -240,7 +241,7 @@ class KpiTile(tk.Frame):
             bg=bg,
             anchor="w",
         )
-        self.lbl_valor.pack(fill="x", padx=18)
+        self.lbl_valor.pack(fill="x", padx=px(18))
 
         tk.Label(
             self,
@@ -249,4 +250,4 @@ class KpiTile(tk.Frame):
             fg=COR_HEADER_TEXTO if escuro else COR_TEXTO_SUTIL,
             bg=bg,
             anchor="w",
-        ).pack(fill="x", padx=18, pady=(0, 14))
+        ).pack(fill="x", padx=px(18), pady=(0, px(14)))

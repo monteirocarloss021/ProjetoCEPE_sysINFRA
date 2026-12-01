@@ -9,7 +9,7 @@ description = "Sistema de Dimensionamento e Quantificação de Fundações Profu
 readme = "README.md"
 requires-python = ">=3.9"
 authors = [{ name = "ASP Monteiro" }]
-dependencies = []
+dependencies = ["Pillow>=9.1"]
 
 [project.gui-scripts]
 sysinfra = "sysinfra.ui.app:main"

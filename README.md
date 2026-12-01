@@ -46,7 +46,13 @@ Integração com tabelas de recomendação baseadas na **ABNT NBR 6122**, oferec
 
 ## ▶️ Como Executar
 
-Requisitos: **Python 3.9+** com Tkinter (já incluso no Python para Windows e macOS; no Linux, `sudo apt install python3-tk`). Não há dependências externas: o visual moderno é feito com um tema próprio em `sysinfra/ui/tema.py`, sem bibliotecas adicionais.
+Requisitos: **Python 3.9+** com Tkinter (já incluso no Python para Windows e macOS; no Linux, `sudo apt install python3-tk`). O visual é feito com um tema próprio em `sysinfra/ui/tema.py`. A única dependência externa é o **Pillow**, usado para redimensionar os logos com nitidez (sem ele o programa funciona, mas os logos perdem qualidade):
+
+```bash
+pip install -r requirements.txt
+```
+
+No Windows com escala de tela acima de 100% (125%, 150%...), o programa se declara compatível com DPI alto, então textos e imagens aparecem nítidos em vez de ampliados e borrados.
 
 ```bash
 git clone https://github.com/monteirocarloss021/ProjetoCEPE_sysINFRA.git

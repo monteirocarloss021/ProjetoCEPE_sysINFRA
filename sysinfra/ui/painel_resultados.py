@@ -3,7 +3,7 @@
 import tkinter as tk
 from tkinter import ttk
 
-from .tema import COR_CARD, COR_FUNDO, COR_SUPERFICIE_2
+from .tema import COR_CARD, COR_FUNDO, COR_SUPERFICIE_2, px
 from .widgets import KpiTile, ModernCard
 
 
@@ -23,7 +23,7 @@ class PainelResultados(tk.Frame):
         self._on_selecionar = on_selecionar
 
         container_rel = tk.Frame(self, bg=COR_FUNDO)
-        container_rel.pack(fill="both", expand=True, padx=0, pady=(16, 0))
+        container_rel.pack(fill="both", expand=True, padx=0, pady=(px(16), 0))
 
         self._criar_resumo(container_rel)
         self._criar_tabela_estacas(container_rel)
@@ -35,7 +35,7 @@ class PainelResultados(tk.Frame):
             subtitle="Selecione uma linha para ver o detalhamento técnico",
             padding=0,
         )
-        card_tabela.pack(side="left", fill="both", expand=True, padx=(0, 16))
+        card_tabela.pack(side="left", fill="both", expand=True, padx=(0, px(16)))
 
         cols = ("Nome", "Tipo", "Diâm (cm)", "Qtd", "Peso Total")
         self.tree_estacas = ttk.Treeview(card_tabela.content_frame, columns=cols, show="headings", height=12)
@@ -44,11 +44,11 @@ class PainelResultados(tk.Frame):
         for c in cols:
             self.tree_estacas.heading(c, text=titulos.get(c, c.upper()))
 
-        self.tree_estacas.column("Nome", width=110, anchor="w")
-        self.tree_estacas.column("Tipo", width=170, anchor="w")
-        self.tree_estacas.column("Diâm (cm)", width=110, anchor="center")
-        self.tree_estacas.column("Qtd", width=100, anchor="center")
-        self.tree_estacas.column("Peso Total", width=140, anchor="e")
+        self.tree_estacas.column("Nome", width=px(110), anchor="w")
+        self.tree_estacas.column("Tipo", width=px(170), anchor="w")
+        self.tree_estacas.column("Diâm (cm)", width=px(110), anchor="center")
+        self.tree_estacas.column("Qtd", width=px(100), anchor="center")
+        self.tree_estacas.column("Peso Total", width=px(140), anchor="e")
         self.tree_estacas.heading("Nome", anchor="w")
         self.tree_estacas.heading("Tipo", anchor="w")
         self.tree_estacas.heading("Peso Total", anchor="e")
@@ -58,7 +58,7 @@ class PainelResultados(tk.Frame):
         self.tree_estacas.bind("<<TreeviewSelect>>", self._ao_selecionar)
 
     def _criar_resumo(self, parent):
-        coluna = tk.Frame(parent, bg=COR_FUNDO, width=340)
+        coluna = tk.Frame(parent, bg=COR_FUNDO, width=px(340))
         coluna.pack(side="right", fill="y")
         coluna.pack_propagate(False)
 
@@ -67,11 +67,11 @@ class PainelResultados(tk.Frame):
         self.lbl_total = kpi_total.lbl_valor
 
         linha = tk.Frame(coluna, bg=COR_FUNDO)
-        linha.pack(fill="x", pady=12)
+        linha.pack(fill="x", pady=px(12))
         kpi_estacas = KpiTile(linha, "Estacas", "0", "tipos cadastrados")
-        kpi_estacas.pack(side="left", fill="both", expand=True, padx=(0, 6))
+        kpi_estacas.pack(side="left", fill="both", expand=True, padx=(0, px(6)))
         kpi_bitolas = KpiTile(linha, "Bitolas", "0", "diâmetros de aço")
-        kpi_bitolas.pack(side="left", fill="both", expand=True, padx=(6, 0))
+        kpi_bitolas.pack(side="left", fill="both", expand=True, padx=(px(6), 0))
         self._lbl_qtd_estacas = kpi_estacas.lbl_valor
         self._lbl_qtd_bitolas = kpi_bitolas.lbl_valor
 
@@ -82,8 +82,8 @@ class PainelResultados(tk.Frame):
         self.tree_resumo = ttk.Treeview(card_resumo.content_frame, columns=cols_res, show="headings", height=8)
         self.tree_resumo.heading("Bitola", text="BITOLA", anchor="w")
         self.tree_resumo.heading("Peso", text="PESO TOTAL", anchor="e")
-        self.tree_resumo.column("Bitola", width=120, anchor="w")
-        self.tree_resumo.column("Peso", width=140, anchor="e")
+        self.tree_resumo.column("Bitola", width=px(120), anchor="w")
+        self.tree_resumo.column("Peso", width=px(140), anchor="e")
         _configurar_listras(self.tree_resumo)
         self.tree_resumo.pack(fill="both", expand=True, padx=1, pady=(0, 1))
 
