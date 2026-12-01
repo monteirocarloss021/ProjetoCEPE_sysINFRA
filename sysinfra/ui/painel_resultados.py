@@ -1,15 +1,9 @@
 """Aba "Relatório e quantitativos": estacas cadastradas, total de aço e resumo por bitola."""
 
 import tkinter as tk
-from tkinter import ttk
 
-from .tema import COR_CARD, COR_FUNDO, COR_SUPERFICIE_2, px
-from .widgets import KpiTile, ModernCard
-
-
-def _configurar_listras(tree):
-    tree.tag_configure("par", background=COR_CARD)
-    tree.tag_configure("impar", background=COR_SUPERFICIE_2)
+from .tema import COR_FUNDO, px
+from .widgets import KpiTile, ModernCard, TabelaPlanilha
 
 
 class PainelResultados(tk.Frame):
@@ -21,6 +15,7 @@ class PainelResultados(tk.Frame):
     def __init__(self, parent, on_selecionar=None):
         super().__init__(parent, bg=COR_FUNDO)
         self._on_selecionar = on_selecionar
+        self._qtd_total = 0
 
         container_rel = tk.Frame(self, bg=COR_FUNDO)
         container_rel.pack(fill="both", expand=True, padx=0, pady=(px(16), 0))
@@ -33,32 +28,26 @@ class PainelResultados(tk.Frame):
             parent,
             title="Estacas cadastradas",
             subtitle="Selecione uma linha para ver o detalhamento técnico",
-            padding=0,
+            padding=24,
         )
         card_tabela.pack(side="left", fill="both", expand=True, padx=(0, px(16)))
 
-        cols = ("Nome", "Tipo", "Diâm (cm)", "Qtd", "Peso Total")
-        self.tree_estacas = ttk.Treeview(card_tabela.content_frame, columns=cols, show="headings", height=12)
-
-        titulos = {"Diâm (cm)": "DIÂMETRO (cm)", "Qtd": "QUANTIDADE", "Peso Total": "PESO TOTAL"}
-        for c in cols:
-            self.tree_estacas.heading(c, text=titulos.get(c, c.upper()))
-
-        self.tree_estacas.column("Nome", width=px(110), anchor="w")
-        self.tree_estacas.column("Tipo", width=px(170), anchor="w")
-        self.tree_estacas.column("Diâm (cm)", width=px(110), anchor="center")
-        self.tree_estacas.column("Qtd", width=px(100), anchor="center")
-        self.tree_estacas.column("Peso Total", width=px(140), anchor="e")
-        self.tree_estacas.heading("Nome", anchor="w")
-        self.tree_estacas.heading("Tipo", anchor="w")
-        self.tree_estacas.heading("Peso Total", anchor="e")
-        _configurar_listras(self.tree_estacas)
-
-        self.tree_estacas.pack(fill="both", expand=True, padx=1, pady=(0, 1))
-        self.tree_estacas.bind("<<TreeviewSelect>>", self._ao_selecionar)
+        self.tabela_estacas = TabelaPlanilha(
+            card_tabela.content_frame,
+            colunas=[
+                ("Identificação", "w", 2),
+                ("Tipo de estaca", "w", 3),
+                ("Diâmetro (cm)", "e", 2),
+                ("Quantidade", "e", 2),
+                ("Peso total", "e", 2),
+            ],
+            on_selecionar=self._ao_selecionar,
+            texto_vazio="Nenhuma estaca adicionada ainda",
+        )
+        self.tabela_estacas.pack(fill="x", anchor="n")
 
     def _criar_resumo(self, parent):
-        coluna = tk.Frame(parent, bg=COR_FUNDO, width=px(340))
+        coluna = tk.Frame(parent, bg=COR_FUNDO, width=px(380))
         coluna.pack(side="right", fill="y")
         coluna.pack_propagate(False)
 
@@ -75,50 +64,53 @@ class PainelResultados(tk.Frame):
         self._lbl_qtd_estacas = kpi_estacas.lbl_valor
         self._lbl_qtd_bitolas = kpi_bitolas.lbl_valor
 
-        card_resumo = ModernCard(coluna, title="Resumo por bitola", padding=0)
+        card_resumo = ModernCard(coluna, title="Resumo por bitola", subtitle="Consumo de aço por diâmetro", padding=20)
         card_resumo.pack(fill="both", expand=True)
 
-        cols_res = ("Bitola", "Peso")
-        self.tree_resumo = ttk.Treeview(card_resumo.content_frame, columns=cols_res, show="headings", height=8)
-        self.tree_resumo.heading("Bitola", text="BITOLA", anchor="w")
-        self.tree_resumo.heading("Peso", text="PESO TOTAL", anchor="e")
-        self.tree_resumo.column("Bitola", width=px(120), anchor="w")
-        self.tree_resumo.column("Peso", width=px(140), anchor="e")
-        _configurar_listras(self.tree_resumo)
-        self.tree_resumo.pack(fill="both", expand=True, padx=1, pady=(0, 1))
+        self.tabela_resumo = TabelaPlanilha(
+            card_resumo.content_frame,
+            colunas=[
+                ("Bitola", "w", 3),
+                ("Peso total", "e", 3),
+                ("%", "e", 2),
+            ],
+            texto_vazio="Calcule os quantitativos",
+        )
+        self.tabela_resumo.pack(fill="x", anchor="n")
 
     # ------------------------------------------------------------------
     # Atualização
     # ------------------------------------------------------------------
 
     def adicionar_estaca(self, estaca, peso_texto="Pendente"):
-        listra = "impar" if len(self.tree_estacas.get_children()) % 2 else "par"
-        self.tree_estacas.insert("", "end", tags=(listra,), values=(
+        self.tabela_estacas.adicionar((
             estaca.nome,
             estaca.tipo,
             f"{estaca.d_fuste_cm:.0f}",
             estaca.qtd,
             peso_texto
         ))
-        self._lbl_qtd_estacas.config(text=str(len(self.tree_estacas.get_children())))
+        self._qtd_total += estaca.qtd
+        self.tabela_estacas.definir_total(("Total", "", "", self._qtd_total, "—"))
+        self._lbl_qtd_estacas.config(text=str(len(self.tabela_estacas.linhas())))
 
     def limpar(self):
-        for i in self.tree_estacas.get_children():
-            self.tree_estacas.delete(i)
-        for i in self.tree_resumo.get_children():
-            self.tree_resumo.delete(i)
+        self.tabela_estacas.limpar()
+        self.tabela_resumo.limpar()
+        self._qtd_total = 0
         self._lbl_qtd_estacas.config(text="0")
         self._lbl_qtd_bitolas.config(text="0")
 
     def exibir_resumo(self, resumo_geral, total_geral):
-        for n, bit in enumerate(sorted(resumo_geral.keys())):
-            listra = "impar" if n % 2 else "par"
-            self.tree_resumo.insert("", "end", tags=(listra,), values=(f"Ø {bit} mm", f"{resumo_geral[bit]:.2f} kg"))
+        for bit in sorted(resumo_geral.keys()):
+            peso = resumo_geral[bit]
+            participacao = 100 * peso / total_geral if total_geral else 0
+            self.tabela_resumo.adicionar((f"Ø {bit} mm", f"{peso:.2f} kg", f"{participacao:.1f}"))
+        self.tabela_resumo.definir_total(("Total", f"{total_geral:.2f} kg", "100.0"))
+        self.tabela_estacas.definir_total(("Total", "", "", self._qtd_total, f"{total_geral:.2f} kg"))
         self.lbl_total.config(text=f"{total_geral:,.2f} kg")
         self._lbl_qtd_bitolas.config(text=str(len(resumo_geral)))
 
-    def _ao_selecionar(self, event):
-        sel = self.tree_estacas.selection()
-        if sel and self._on_selecionar:
-            nm = self.tree_estacas.item(sel[0])['values'][0]
-            self._on_selecionar(nm)
+    def _ao_selecionar(self, valores):
+        if self._on_selecionar:
+            self._on_selecionar(valores[0])

@@ -20,6 +20,7 @@ from .tema import (
     COR_PRIMARIA_SUAVE,
     COR_TEXT_DARK,
     COR_TEXT_LIGHT,
+    COR_TEXTO,
     COR_TEXTO_SUTIL,
     fonte,
     px,
@@ -251,3 +252,158 @@ class KpiTile(tk.Frame):
             bg=bg,
             anchor="w",
         ).pack(fill="x", padx=px(18), pady=(0, px(14)))
+
+
+class TabelaPlanilha(tk.Frame):
+    """Tabela no estilo de planilha técnica: filetes horizontais (topo, sob o
+    cabeçalho e no fim), sem bordas verticais, números alinhados à direita e
+    linha de total opcional em destaque.
+
+    ``colunas``: lista de ``(titulo, alinhamento, peso)``, com alinhamento
+    "w", "center" ou "e". ``on_selecionar(valores)`` é chamado ao clicar numa
+    linha (as linhas ficam selecionáveis só se ele for informado).
+    """
+
+    _ANCORA_TEXTO = {"w": "left", "center": "center", "e": "right"}
+
+    def __init__(self, parent, colunas, on_selecionar=None, texto_vazio="", **kwargs):
+        super().__init__(parent, bg=COR_CARD, **kwargs)
+        self._colunas = colunas
+        self._on_selecionar = on_selecionar
+        self._texto_vazio = texto_vazio
+        self._linhas = []          # [(valores, [labels])]
+        self._selecionada = None
+        self._widgets_corpo = []   # tudo abaixo do cabeçalho (recriado a cada atualização)
+        self._total = None
+
+        for i, (_, _, peso) in enumerate(colunas):
+            self.columnconfigure(i, weight=peso)
+
+        self._filete(0, espessura=px(2))
+        for i, (titulo, ancora, _) in enumerate(colunas):
+            tk.Label(
+                self,
+                text=titulo,
+                font=fonte(10, "bold"),
+                fg=COR_TEXT_DARK,
+                bg=COR_CARD,
+                anchor=ancora,
+                padx=px(12),
+                pady=px(9),
+            ).grid(row=1, column=i, sticky="ew")
+        self._filete(2, espessura=1)
+        self._redesenhar()
+
+    # -- construção ---------------------------------------------------------
+
+    def _filete(self, linha, espessura, cor=COR_TEXT_DARK, guardar=False):
+        f = tk.Frame(self, bg=cor, height=espessura)
+        f.grid(row=linha, column=0, columnspan=len(self._colunas), sticky="ew")
+        if guardar:
+            self._widgets_corpo.append(f)
+        return f
+
+    def _celula(self, linha, coluna, texto, negrito=False, cor=COR_TEXTO):
+        _, ancora, _ = self._colunas[coluna]
+        lbl = tk.Label(
+            self,
+            text=texto,
+            font=fonte(10, "bold") if negrito else fonte(10),
+            fg=cor,
+            bg=COR_CARD,
+            anchor=ancora,
+            padx=px(12),
+            pady=px(8),
+        )
+        lbl.grid(row=linha, column=coluna, sticky="ew")
+        self._widgets_corpo.append(lbl)
+        return lbl
+
+    def _redesenhar(self):
+        for w in self._widgets_corpo:
+            w.destroy()
+        self._widgets_corpo = []
+        linha = 3
+
+        if not self._linhas:
+            vazio = tk.Label(
+                self,
+                text=self._texto_vazio,
+                font=fonte(10),
+                fg=COR_TEXTO_SUTIL,
+                bg=COR_CARD,
+                pady=px(18),
+            )
+            vazio.grid(row=linha, column=0, columnspan=len(self._colunas), sticky="ew")
+            self._widgets_corpo.append(vazio)
+            linha += 1
+
+        novas = []
+        for indice, (valores, _) in enumerate(self._linhas):
+            labels = [self._celula(linha, c, v) for c, v in enumerate(valores)]
+            if self._on_selecionar:
+                for lbl in labels:
+                    lbl.configure(cursor="hand2")
+                    lbl.bind("<Enter>", lambda e, i=indice: self._pintar(i, hover=True))
+                    lbl.bind("<Leave>", lambda e, i=indice: self._pintar(i))
+                    lbl.bind("<Button-1>", lambda e, i=indice: self.selecionar(i))
+            novas.append((valores, labels))
+            linha += 1
+        self._linhas = novas
+
+        if self._total is not None:
+            self._filete(linha, espessura=1, cor=COR_BORDER_FORTE, guardar=True)
+            linha += 1
+            for c, v in enumerate(self._total):
+                self._celula(linha, c, v, negrito=True, cor=COR_TEXT_DARK)
+            linha += 1
+
+        self._filete(linha, espessura=px(2), guardar=True)
+
+        if self._selecionada is not None and self._selecionada < len(self._linhas):
+            self._pintar(self._selecionada)
+        else:
+            self._selecionada = None
+
+    def _pintar(self, indice, hover=False):
+        if indice >= len(self._linhas):
+            return
+        if indice == self._selecionada:
+            cor = COR_PRIMARIA_SUAVE
+        elif hover:
+            cor = COR_BTN_SECONDARY_HOVER
+        else:
+            cor = COR_CARD
+        for lbl in self._linhas[indice][1]:
+            lbl.configure(bg=cor)
+
+    # -- API ------------------------------------------------------------------
+
+    def adicionar(self, valores):
+        self._linhas.append((tuple(str(v) for v in valores), []))
+        self._redesenhar()
+
+    def definir_total(self, valores):
+        """Mostra (ou remove, com ``None``) a linha de total."""
+        self._total = None if valores is None else tuple(str(v) for v in valores)
+        self._redesenhar()
+
+    def limpar(self):
+        self._linhas = []
+        self._selecionada = None
+        self._total = None
+        self._redesenhar()
+
+    def linhas(self):
+        return [valores for valores, _ in self._linhas]
+
+    def total(self):
+        return self._total
+
+    def selecionar(self, indice):
+        anterior, self._selecionada = self._selecionada, indice
+        if anterior is not None:
+            self._pintar(anterior)
+        self._pintar(indice)
+        if self._on_selecionar:
+            self._on_selecionar(self._linhas[indice][0])
