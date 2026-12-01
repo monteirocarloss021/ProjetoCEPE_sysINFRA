@@ -346,7 +346,7 @@ class VisualizadorTecnicoAvancado(tk.Frame):
                 )
 
                 self.canvas.create_text(
-                    x_est_esq - 8, y_anel,
+                    x_esq - 20, y_anel,  # fora do concreto, à esquerda da cota
                     text="N3",
                     anchor="e",
                     font=fonte_mono(9, "bold"),
@@ -373,8 +373,9 @@ class VisualizadorTecnicoAvancado(tk.Frame):
             arrow=tk.BOTH
         )
 
+        # Abaixo do meio, para não sobrepor o rótulo do anel N3 (desenhado no meio)
         self.canvas.create_text(
-            x_esq - 20, meio_y,
+            x_esq - 20, meio_y + 45,
             text=f"L arm:\n{e.l_arm:.2f} m",
             anchor="e",
             font=fonte_mono(8),
@@ -468,8 +469,9 @@ class VisualizadorTecnicoAvancado(tk.Frame):
             arrow=tk.BOTH
         )
 
+        # Cota acima da seção, para não cruzar as barras longitudinais
         self.canvas.create_text(
-            centro_x, centro_y - 15,
+            centro_x, centro_y - r_concreto - 22,
             text=f"Ø {e.d_fuste_cm:.0f} cm",
             font=fonte_mono(11, "bold"),
             fill=COR_TEXT_DARK
