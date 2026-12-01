@@ -6,3 +6,16 @@ dist/
 .venv/
 venv/
 Relatorio_Tecnico_SysInfra_*.txt
+
+# Testes e ferramentas
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Editores e sistema operacional
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini

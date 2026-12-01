@@ -15,19 +15,22 @@ O sistema permite a entrada intuitiva de dados através de uma interface gráfic
 * **Geometria da Estaca:** Definição de diâmetro, comprimento do fuste e cobrimento.
 * **Definição de Trecho Armado:** Flexibilidade para definir se a estaca é armada integralmente ou apenas nos metros iniciais (comum em estacas Hélice Contínua).
 
-### 2. Detalhamento em Níveis (N1, N2, N3)
-O software estrutura o cálculo da armadura em três níveis hierárquicos:
+### 2. Detalhamento em Níveis (N1 a N5)
+O software estrutura o cálculo da armadura em cinco níveis:
 * **N1 - Armadura Longitudinal:** Quantidade e bitola das barras principais.
 * **N2 - Armadura Transversal:** Suporte para estribos anelares (por espaçamento) ou armadura helicoidal (por passo).
 * **N3 - Armadura de Enrijecimento:** Inclusão de anéis enrijecedores padronizados para gaiolas de armadura.
+* **N4 e N5 - Armaduras Complementares:** Barras adicionais (quantidade, comprimento e bitola), preenchidas pelas tabelas para estacas hélice contínua.
 
 ### 3. Base de Conhecimento Normativa
 Integração com tabelas de recomendação baseadas na **ABNT NBR 6122**, oferecendo:
-* Tabelas de dimensionamento padrão para Estacas Hélice Contínua e Escavadas.
+* Tabelas de dimensionamento padrão para Estacas Hélice Contínua, Estaca-Raiz e Escavadas.
+* Preenchimento automático da armadura ao escolher o tipo e o diâmetro da estaca.
 * Sugestões de bitolas e espaçamentos mínimos conforme o diâmetro da estaca.
 
 ### 4. Relatórios e Exportação
-* **Dashboard em Tempo Real:** Visualização imediata do peso total por estaca e total da obra.
+* **Painel de Resultados:** Indicadores de total de aço, tabelas de estacas e de resumo por bitola (com participação percentual).
+* **Detalhamento Técnico:** Desenho da seção A-A, vista lateral e detalhes construtivos da estaca selecionada.
 * **Exportação:** Geração de relatórios técnicos em formato `.TXT` contendo o memorial de cálculo e o resumo de materiais.
 * **Resumo de Materiais:** Consolidação por diâmetro (bitola) para facilitar a compra de insumos.
 
@@ -36,29 +39,28 @@ Integração com tabelas de recomendação baseadas na **ABNT NBR 6122**, oferec
 | Interface Principal | Resultados |
 |:-------------------:|:----------:|
 | *Preenchimento de parâmetros e armadura* | *Indicadores, estacas e resumo por bitola* |
-| ![Interface Principal](assets/interfaceprincipal.png) | ![Resultados](assets/resultados.png) |
+| ![Formulário](docs/capturas/formulario.png) | ![Resultados](docs/capturas/resultados.png) |
 
 | Detalhamento Técnico | Tabelas Normativas |
 |:--------------------:|:------------------:|
 | *Seção A-A e vista lateral da estaca* | *Consulta de padrões de norma* |
-| ![Detalhamento](assets/detalhamento.png) | ![Tabelas](assets/tabelarecomendada1.png) |
+| ![Detalhamento](docs/capturas/detalhamento.png) | ![Tabelas](docs/capturas/tabelas.png) |
 
 
 ## ▶️ Como Executar
 
-Requisitos: **Python 3.9+** com Tkinter (já incluso no Python para Windows e macOS; no Linux, `sudo apt install python3-tk`). O visual é feito com um tema próprio em `sysinfra/ui/tema.py`. A única dependência externa é o **Pillow**, usado para redimensionar os logos com nitidez (sem ele o programa funciona, mas os logos perdem qualidade):
-
-```bash
-pip install -r requirements.txt
-```
-
-No Windows com escala de tela acima de 100% (125%, 150%...), o programa se declara compatível com DPI alto, então textos e imagens aparecem nítidos em vez de ampliados e borrados.
+Requisitos: **Python 3.9+** com Tkinter (já incluso no Python para Windows e macOS; no Linux, `sudo apt install python3-tk`). A única dependência externa é o **Pillow**, usado para redimensionar os logos com nitidez (sem ele o programa funciona, mas os logos perdem qualidade).
 
 ```bash
 git clone https://github.com/monteirocarloss021/ProjetoCEPE_sysINFRA.git
 cd ProjetoCEPE_sysINFRA
+pip install -r requirements.txt
 python main.py          # ou: python -m sysinfra
 ```
+
+Para atualizar uma cópia já existente: `git pull` e, se o `requirements.txt` mudou, `pip install -r requirements.txt` de novo.
+
+No Windows com escala de tela acima de 100% (125%, 150%...), o programa se declara compatível com DPI alto, então textos e imagens aparecem nítidos em vez de ampliados e borrados.
 
 Opcionalmente, é possível instalar como pacote e abrir pelo comando `sysinfra`:
 
@@ -94,7 +96,8 @@ ProjetoCEPE_sysINFRA/
 │       ├── visualizador.py      # Aba "Detalhamento Técnico" (desenhos)
 │       └── aba_recomendacoes.py # Aba "Tabelas de Recomendação"
 ├── tests/                       # Testes automatizados (unittest)
-├── assets/                      # Logos e capturas de tela
+├── assets/                      # Logos usados pelo programa (ITA e CEPE)
+├── docs/capturas/               # Capturas de tela usadas neste README
 └── prototipos/                  # Versões anteriores (histórico)
 ```
 
@@ -119,7 +122,8 @@ O desenvolvimento do algoritmo de cálculo e as tabelas de recomendação baseia
 ## 🛠️ Tecnologias Utilizadas
 
 * **Linguagem:** Python
-* **Interface Gráfica:** Tkinter + ttk com tema visual próprio (sem dependências externas)
+* **Interface Gráfica:** Tkinter + ttk com tema visual próprio (`sysinfra/ui/tema.py`)
+* **Imagens:** Pillow, para o redimensionamento nítido dos logos
 * **Cálculo:** Algoritmos de conversão de geometria linear para massa (kg) baseados em densidade linear nominal.
 
 ---
